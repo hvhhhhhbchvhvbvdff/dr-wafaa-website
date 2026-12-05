@@ -311,6 +311,10 @@ textarea{min-height:92px;resize:vertical}
 .radio-row input:checked+span{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-deep)}
 .radio-row input:focus-visible+span{box-shadow:0 0 0 4px var(--teal-soft)}
 .form-msg{display:none;margin-top:16px;background:var(--teal-soft);color:var(--teal-deep);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px}
+.form-msg.err{background:#fbeae7;color:#9c3226;border:1px solid #eec5bd}
+.form-msg.err a{color:#9c3226;font-weight:800}
+.form-msg a{font-weight:800}
+@media(prefers-color-scheme:dark){.form-msg.err{background:#3a2320;color:#f0a294;border-color:#5c3a34}.form-msg.err a{color:#f0a294}}
 .form-fine{color:var(--muted);font-size:13.5px;margin:14px 0 0}
 .side h3{font-size:21px;font-weight:800;margin-bottom:16px}
 .branch{display:flex;gap:14px;padding:18px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
@@ -543,6 +547,8 @@ section[id]{scroll-margin-top:84px}
 .btn-danger{color:#9c3226;box-shadow:inset 0 0 0 1.5px #eec5bd}
 .btn-danger:hover{color:#9c3226;box-shadow:inset 0 0 0 1.5px #d99a8d}
 #admAddForm{margin-top:6px}
+#admCodeForm{margin-bottom:18px}
+#admCodeForm .adm-msg{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1378,6 +1384,17 @@ section[id]{scroll-margin-top:84px}
 
       <div id="admSecCodes">
         <h3 class="adm-sec-title">أكواد الجلسات <span class="cnt" id="admCodesCnt">٠</span></h3>
+        <form id="admCodeForm">
+          <label for="admCodeName">اسم العميلة</label>
+          <input id="admCodeName" type="text" required placeholder="اسم العميلة اللي هتستلم الكود"/>
+          <label>نوع الجلسة</label>
+          <div class="radio-row">
+            <label><input type="radio" name="admCodeMode" value="video" checked/><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.3l6-3.3v10l-6-3.3"/></svg> فيديو</span></label>
+            <label><input type="radio" name="admCodeMode" value="audio"/><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0v-6a3 3 0 0 1 3-3z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5"/></svg> صوت فقط</span></label>
+          </div>
+          <button class="btn btn-gold" type="submit" id="admCodeBtn" style="width:100%;margin-top:18px">إنشاء كود جلسة جديد</button>
+          <div class="adm-msg" id="admCodeMsg"></div>
+        </form>
         <div id="admCodes"><div class="adm-loading">جاري تحميل الأكواد…</div></div>
       </div>
 
@@ -1619,33 +1636,57 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
   if(notes)lines.push("ملاحظات: "+notes);
   var url="https://wa.me/201014684426?text="+encodeURIComponent(lines.join("\n"));
   var msg=document.getElementById('formMsg');
-  msg.style.display='block';
-  msg.textContent='تمام! جاري حفظ حجزك وفتح واتساب…';
-  window.open(url,'_blank');
-  if(sb){
-    /* .select('id') forces the insert to return the saved row, so success is
-       only claimed when a row really landed in the bookings table. */
-    sb.from('bookings').insert({
-      name:name,
-      phone:phone,
-      service:service,
-      mode:mode,
-      branch:branch,
-      preferred_date:date?date:null,
-      notes:notes?notes:null,
-      status:'new'
-    }).select('id').then(function(res){
-      if(res.error||!res.data||!res.data.length){
-        msg.textContent='تعذر حفظ حجزك في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:'')+' — لكن تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426، ابعتيه من هناك وهنسجله يدويًا.';
-      }else{
-        msg.textContent='تم استلام طلب حجزك وحفظه بنجاح! وكمان فتحنا واتساب عشان تبعتي التفاصيل للدكتورة مباشرة على 01014684426 — هتأكد معاكي المعاد هناك، وهيوصلك كود جلستك بعد التأكيد والدفع.';
-      }
-    },function(){
-      msg.textContent='تعذر حفظ حجزك في قاعدة البيانات بسبب مشكلة في الاتصال — لكن تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426، ابعتيه من هناك وهنسجله يدويًا.';
-    });
-  }else{
-    msg.textContent='تمام! بيتم فتح واتساب دلوقتي… لو مفتحش، كلمينا مباشرة على 01014684426.';
+  var btn=e.target.querySelector('button[type="submit"]');
+  function setMsg(text,isErr){
+    msg.className='form-msg'+(isErr?' err':'');
+    msg.style.display='block';
+    msg.textContent=text;
   }
+  function saveFailed(detail){
+    if(waWin){try{waWin.close();}catch(closeErr){}}
+    if(btn){btn.disabled=false;btn.style.opacity='';}
+    setMsg('عذرًا، تعذر حفظ حجزك في قاعدة البيانات'+(detail?' — '+detail:'')+'، فلم يتم تسجيل الحجز ولم يُفتح واتساب. حاولي مرة أخرى، ولو استمرت المشكلة كلمينا مباشرة على 01014684426.',true);
+  }
+  /* Save FIRST and only open WhatsApp once the row is confirmed in the
+     bookings table, so every booking lands in the admin panel AND goes to
+     WhatsApp together. The blank tab is opened synchronously inside the
+     submit gesture (mobile browsers block window.open after an await) and
+     is pointed at WhatsApp only after the save is verified; if the save
+     fails it is closed again and a real error is shown instead. */
+  setMsg('جاري حفظ حجزك في قاعدة البيانات… لحظة واحدة.',false);
+  if(btn){btn.disabled=true;btn.style.opacity='.65';}
+  var waWin=null;
+  try{waWin=window.open('','_blank');}catch(openErr){waWin=null;}
+  if(!sb){saveFailed('تعذر الاتصال بقاعدة البيانات الآن');return;}
+  /* .select('id') forces the insert to return the saved row, so success is
+     only claimed when a row really landed in the bookings table. */
+  sb.from('bookings').insert({
+    name:name,
+    phone:phone,
+    service:service,
+    mode:mode,
+    branch:branch,
+    preferred_date:date?date:null,
+    notes:notes?notes:null,
+    status:'new'
+  }).select('id').then(function(res){
+    if(res.error||!res.data||!res.data.length){
+      saveFailed(res.error&&res.error.message?res.error.message:'لم يرجع أي صف محفوظ');
+      return;
+    }
+    if(btn){btn.disabled=false;btn.style.opacity='';}
+    if(waWin){
+      try{waWin.location.assign(url);}catch(navErr){waWin=null;}
+    }
+    if(waWin){
+      setMsg('تم حفظ حجزك بنجاح في قاعدة البيانات، وفتحنا واتساب كمان عشان تبعتي التفاصيل للدكتورة مباشرة على 01014684426 — هتأكد معاكي المعاد هناك، وهيوصلك كود جلستك بعد التأكيد والدفع.',false);
+    }else{
+      msg.className='form-msg';msg.style.display='block';
+      msg.innerHTML='تم حفظ حجزك بنجاح في قاعدة البيانات! <a href="'+url+'" target="_blank" rel="noopener">اضغطي هنا لفتح واتساب</a> وإرسال تفاصيل الحجز للدكتورة على 01014684426 — هتأكد معاكي المعاد هناك، وهيوصلك كود جلستك بعد التأكيد والدفع.';
+    }
+  },function(){
+    saveFailed('مشكلة في الاتصال بقاعدة البيانات');
+  });
 });
 
 /* ---------- Session room (embedded Jitsi call opened by the client's private code) ---------- */
@@ -1869,16 +1910,39 @@ function codeStatusLabel(v){
   if(s==='expired')return 'منتهي';
   return v||'فعّال';
 }
+function codeTypeLabel(v){
+  var s=String(v||'').toLowerCase();
+  if(s==='audio'||s==='voice'||s==='صوت')return 'صوت فقط';
+  if(s==='video'||s==='فيديو')return 'فيديو';
+  return '';
+}
+function codeWaHref(c){
+  var typeTxt=codeTypeLabel(c.session_type);
+  var text='مرحبًا'+(c.client_name?' '+c.client_name:'')+'، كود جلستك الأونلاين'+(typeTxt?' ('+typeTxt+')':'')+' مع د. وفاء الصادق هو: '+c.code+'\nفي معاد جلستك ادخلي على موقع الدكتورة ودوسي «دخول الجلسة» واكتبي الكود — الجلسة بتتم جوه الموقع نفسه.';
+  var phone='';
+  if(c.booking_id){
+    admBookings.forEach(function(b){if(String(b.id)===String(c.booking_id)&&b.phone)phone=String(b.phone).replace(/\D/g,'');});
+  }
+  if(phone)return 'https://wa.me/2'+phone+'?text='+encodeURIComponent(text);
+  return 'https://wa.me/?text='+encodeURIComponent(text);
+}
 function renderCodes(){
   var box=document.getElementById('admCodes');
   document.getElementById('admCodesCnt').textContent=arNum(admCodes.length);
-  if(!admCodes.length){box.innerHTML='<div class="adm-empty">لا توجد أكواد جلسات بعد.</div>';return;}
+  if(!admCodes.length){box.innerHTML='<div class="adm-empty">لا توجد أكواد جلسات بعد — أنشئ أول كود من الفورم اللي فوق.</div>';return;}
   box.innerHTML=admCodes.map(function(c){
     var meta=[];
     if(c.client_name)meta.push('العميلة: <b>'+escHtml(c.client_name)+'</b>');
+    var typeTxt=codeTypeLabel(c.session_type);
+    if(typeTxt)meta.push('نوع الجلسة: '+escHtml(typeTxt));
     meta.push('الحالة: '+escHtml(codeStatusLabel(c.status)));
+    var actions='<div class="adm-actions">'
+      +'<button class="btn btn-teal btn-sm" type="button" data-enter-session="'+escHtml(c.code)+'" data-enter-mode="'+escHtml(c.session_type||'')+'">دخول الجلسة</button>'
+      +'<button class="btn btn-ghost btn-sm" type="button" data-copy-code="'+escHtml(c.code)+'">نسخ الكود</button>'
+      +'<a class="btn btn-wa btn-sm" href="'+escHtml(codeWaHref(c))+'" target="_blank" rel="noopener">إرسال الكود واتساب</a>'
+      +'</div>';
     return '<div class="adm-item"><div class="top"><span class="adm-code">'+escHtml(c.code)+'</span><span class="when">'+escHtml(fmtWhen(c.created_at))+'</span></div>'
-      +'<div class="adm-meta">'+meta.join(' · ')+'</div></div>';
+      +'<div class="adm-meta">'+meta.join(' · ')+'</div>'+actions+'</div>';
   }).join('');
 }
 function renderRegs(){
@@ -2055,6 +2119,43 @@ document.getElementById('adminPanel').addEventListener('change',function(e){
   });
 });
 document.getElementById('adminPanel').addEventListener('click',function(e){
+  var enterBtn=e.target.closest?e.target.closest('[data-enter-session]'):null;
+  if(enterBtn){
+    var rawCode=enterBtn.getAttribute('data-enter-session')||'';
+    var cleaned=cleanCode(rawCode);
+    if(cleaned.length<3){admFlash('كود الجلسة غير مكتمل — تعذر دخول الجلسة.',true);return;}
+    /* Join the exact same room the client enters with this code: the room
+       name is derived from the code itself, and the code's own session
+       type decides video vs audio-only, exactly as stored for the code. */
+    var modeVal=(enterBtn.getAttribute('data-enter-mode')||'').toLowerCase();
+    admCodes.forEach(function(c){if(String(c.code)===String(rawCode)&&c.session_type)modeVal=String(c.session_type).toLowerCase();});
+    var audioOnly=(modeVal==='audio'||modeVal==='voice'||modeVal==='صوت'||modeVal==='صوت فقط');
+    var roomInput=document.getElementById('roomCode');
+    if(roomInput)roomInput.value=rawCode;
+    var modeRadio=document.querySelector('input[name="rmode"][value="'+(audioOnly?'audio':'video')+'"]');
+    if(modeRadio)modeRadio.checked=true;
+    showPage('online');
+    if(location.hash!=='#room'){try{history.pushState(null,'','#room');}catch(err){}}
+    setTimeout(function(){startSession(cleaned,audioOnly);},140);
+    return;
+  }
+  var copyBtn=e.target.closest?e.target.closest('[data-copy-code]'):null;
+  if(copyBtn){
+    var codeText=copyBtn.getAttribute('data-copy-code');
+    function copied(){admFlash('تم نسخ الكود '+codeText+'.');}
+    function copyFallback(){
+      var ta=document.createElement('textarea');
+      ta.value=codeText;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');copied();}
+      catch(copyErr){admFlash('تعذر النسخ تلقائيًا — الكود هو: '+codeText,true);}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(codeText).then(copied,copyFallback);
+    }else copyFallback();
+    return;
+  }
   var saveBtn=e.target.closest?e.target.closest('[data-save-admin]'):null;
   if(saveBtn&&sb&&hasPerm('admins_manage')){
     var uid=saveBtn.getAttribute('data-save-admin');
@@ -2141,6 +2242,64 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
   });
 });
 
+/* Standalone session-code creation from the codes section form: always
+   available to codes_manage holders (and the owner), even with no bookings
+   and no existing codes. The insert only counts when the database returns
+   the saved row, and the new code is put at the top of the list at once. */
+document.getElementById('admCodeForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var msg=document.getElementById('admCodeMsg');
+  function codeMsg(text,isErr){msg.textContent=text;msg.className='adm-msg'+(isErr?' err':'');msg.style.display='block';}
+  if(!sb){codeMsg('تعذر الاتصال بقاعدة البيانات الآن — حاول مرة أخرى بعد لحظات.',true);return;}
+  if(!hasPerm('codes_manage')){codeMsg('حسابك لا يملك صلاحية إدارة أكواد الجلسات.',true);return;}
+  var name=document.getElementById('admCodeName').value.trim();
+  if(!name){codeMsg('اكتب اسم العميلة أولًا.',true);return;}
+  var modeEl=document.querySelector('input[name="admCodeMode"]:checked');
+  var mode=modeEl?modeEl.value:'video';
+  var btn=document.getElementById('admCodeBtn');
+  btn.disabled=true;btn.style.opacity='.65';btn.textContent='جاري إنشاء الكود…';
+  function fail(text){btn.disabled=false;btn.style.opacity='';btn.textContent='إنشاء كود جلسة جديد';codeMsg(text,true);}
+  sb.auth.getSession().then(function(sessRes){
+    var session=sessRes&&sessRes.data?sessRes.data.session:null;
+    if(!session||!session.user){fail('انتهت جلسة تسجيل الدخول — سجّل الدخول من جديد قبل إنشاء الكود، فلم يتم إنشاء أي كود.');return;}
+    var code='WF-'+Math.floor(1000+Math.random()*9000);
+    var guard=0;
+    while(admCodes.some(function(c){return c.code===code;})&&guard<20){code='WF-'+Math.floor(1000+Math.random()*9000);guard++;}
+    function saved(res){
+      var row=(res.data&&res.data[0])||{code:code,client_name:name,session_type:mode,status:'active',created_at:new Date().toISOString()};
+      if(!row.session_type)row.session_type=mode;
+      if(!row.client_name)row.client_name=name;
+      admCodes.unshift(row);
+      admCodes=sortByCreated(admCodes);
+      renderCodes();
+      btn.disabled=false;btn.style.opacity='';btn.textContent='إنشاء كود جلسة جديد';
+      document.getElementById('admCodeName').value='';
+      codeMsg('تم إنشاء كود الجلسة '+row.code+' وحفظه في قاعدة البيانات لـ'+name+' — ظهر دلوقتي في قائمة الأكواد، وتقدر تنسخه أو تبعته واتساب من زراره.',false);
+      admFlash('تم إنشاء كود الجلسة '+row.code+' لـ'+name+'.');
+    }
+    function insertAttempt(withType){
+      var payload={code:code,client_name:name,status:'active'};
+      if(withType)payload.session_type=mode;
+      sb.from('session_codes').insert(payload).select('*').then(function(res){
+        if(res.error||!res.data||!res.data.length){
+          /* Older databases may not have a session_type column yet — retry
+             once without it rather than failing the whole creation. */
+          var errText=(res.error&&res.error.message)||'';
+          if(withType&&/session_type|column|schema cache/i.test(errText)){insertAttempt(false);return;}
+          fail('تعذر حفظ كود الجلسة في قاعدة البيانات'+(errText?' — '+errText:' — لم يرجع أي صف محفوظ')+' — لم يتم إنشاء الكود، حاول مرة أخرى.');
+          return;
+        }
+        saved(res);
+      },function(){
+        fail('حصلت مشكلة في الاتصال أثناء حفظ الكود — لم يتم إنشاء أي كود، حاول مرة أخرى.');
+      });
+    }
+    insertAttempt(true);
+  },function(){
+    fail('تعذر التأكد من تسجيل الدخول — لم يتم إنشاء أي كود، حاول مرة أخرى.');
+  });
+});
+
 document.getElementById('admAddForm').addEventListener('submit',function(e){
   e.preventDefault();
   if(!sb||!hasPerm('admins_manage'))return;
@@ -2155,7 +2314,7 @@ document.getElementById('admAddForm').addEventListener('submit',function(e){
   var sbNew=null;
   try{ if(window.supabase&&window.supabase.createClient){ sbNew=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:false,autoRefreshToken:false}}); } }catch(addErr){ sbNew=null; }
   if(!sbNew){done('تعذر الاتصال بقاعدة البيانات الآن — حاول مرة أخرى بعد لحظات.',true);return;}
-  sbNew.auth.signUp({email:email,password:pass,options:{emailRedirectTo:window.location.origin+window.location.pathname}}).then(function(res){
+  sbNew.auth.signUp({email:email,password:pass,options:{emailRedirectTo:'https://dr-wafaaelsadek.vercel.app/'}}).then(function(res){
     if(res.error||!res.data){
       var m=(res.error&&res.error.message)?res.error.message:'';
       if(/already|registered|exists/i.test(m)){done('البريد الإلكتروني ده مسجل كحساب من قبل — جرّب إيميل تاني.',true);}
@@ -2366,7 +2525,7 @@ document.getElementById('admForgotForm').addEventListener('submit',function(e){
   var btn=document.getElementById('admForgotBtn');
   btn.disabled=true;btn.style.opacity='.65';btn.textContent='جاري إرسال اللينك…';
   sb.auth.resetPasswordForEmail(email,{
-    redirectTo:window.location.origin+window.location.pathname
+    redirectTo:'https://dr-wafaaelsadek.vercel.app/'
   }).then(function(res){
     btn.disabled=false;btn.style.opacity='';btn.textContent='إرسال لينك الاستعادة';
     if(res.error){
