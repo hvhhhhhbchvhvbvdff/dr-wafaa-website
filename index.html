@@ -1595,6 +1595,8 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
   msg.textContent='تمام! جاري حفظ حجزك وفتح واتساب…';
   window.open(url,'_blank');
   if(sb){
+    /* .select('id') forces the insert to return the saved row, so success is
+       only claimed when a row really landed in the bookings table. */
     sb.from('bookings').insert({
       name:name,
       phone:phone,
@@ -1604,14 +1606,14 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
       preferred_date:date?date:null,
       notes:notes?notes:null,
       status:'new'
-    }).then(function(res){
-      if(res.error){
-        msg.textContent='تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426 — لو واجهتك أي مشكلة كلمينا مباشرة على نفس الرقم.';
+    }).select('id').then(function(res){
+      if(res.error||!res.data||!res.data.length){
+        msg.textContent='تعذر حفظ حجزك في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:'')+' — لكن تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426، ابعتيه من هناك وهنسجله يدويًا.';
       }else{
         msg.textContent='تم استلام طلب حجزك وحفظه بنجاح! وكمان فتحنا واتساب عشان تبعتي التفاصيل للدكتورة مباشرة على 01014684426 — هتأكد معاكي المعاد هناك، وهيوصلك كود جلستك بعد التأكيد والدفع.';
       }
     },function(){
-      msg.textContent='تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426 — لو واجهتك أي مشكلة كلمينا مباشرة على نفس الرقم.';
+      msg.textContent='تعذر حفظ حجزك في قاعدة البيانات بسبب مشكلة في الاتصال — لكن تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426، ابعتيه من هناك وهنسجله يدويًا.';
     });
   }else{
     msg.textContent='تمام! بيتم فتح واتساب دلوقتي… لو مفتحش، كلمينا مباشرة على 01014684426.';
@@ -1800,6 +1802,14 @@ function renderBookings(){
       +actions+'</div>';
   }).join('');
 }
+function codeStatusLabel(v){
+  var s=String(v||'active').toLowerCase();
+  if(s==='active'||s==='valid'||s==='unused'||s==='new')return 'فعّال';
+  if(s==='disabled'||s==='inactive')return 'معطّل';
+  if(s==='used')return 'مستخدم';
+  if(s==='expired')return 'منتهي';
+  return v||'فعّال';
+}
 function renderCodes(){
   var box=document.getElementById('admCodes');
   document.getElementById('admCodesCnt').textContent=arNum(admCodes.length);
@@ -1807,7 +1817,7 @@ function renderCodes(){
   box.innerHTML=admCodes.map(function(c){
     var meta=[];
     if(c.client_name)meta.push('العميلة: <b>'+escHtml(c.client_name)+'</b>');
-    meta.push('الحالة: '+escHtml(statusLabel(c.status)||c.status||''));
+    meta.push('الحالة: '+escHtml(codeStatusLabel(c.status)));
     return '<div class="adm-item"><div class="top"><span class="adm-code">'+escHtml(c.code)+'</span><span class="when">'+escHtml(fmtWhen(c.created_at))+'</span></div>'
       +'<div class="adm-meta">'+meta.join(' · ')+'</div></div>';
   }).join('');
@@ -1956,10 +1966,13 @@ document.getElementById('adminPanel').addEventListener('change',function(e){
   if(!sel||!sb||!hasPerm('bookings_edit'))return;
   var id=sel.getAttribute('data-status-for');
   var val=sel.value;
-  sb.from('bookings').update({status:val}).eq('id',id).then(function(res){
-    if(res.error){admFlash('تعذر تحديث حالة الحجز.',true);return;}
+  sb.from('bookings').update({status:val}).eq('id',id).select('id').then(function(res){
+    if(res.error||!res.data||!res.data.length){
+      admFlash('تعذر حفظ حالة الحجز في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:' — لم يتم تحديث أي صف')+' — جاري تحديث القائمة من قاعدة البيانات.',true);
+      adminLoadAll();return;
+    }
     admBookings.forEach(function(b){if(String(b.id)===String(id))b.status=val;});
-    admFlash('تم تحديث حالة الحجز إلى «'+statusLabel(val)+'».');
+    admFlash('تم تحديث حالة الحجز إلى «'+statusLabel(val)+'» وحفظها في قاعدة البيانات.');
   });
 });
 document.getElementById('adminPanel').addEventListener('click',function(e){
@@ -1969,11 +1982,15 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
     var newPerms={};
     document.querySelectorAll('.adm-perm[data-perm-for="'+uid+'"]').forEach(function(cb){newPerms[cb.value]=!!cb.checked;});
     saveBtn.disabled=true;
-    sb.from('admin_profiles').update({permissions:newPerms}).eq('user_id',uid).then(function(res){
+    sb.from('admin_profiles').update({permissions:newPerms}).eq('user_id',uid).select('user_id').then(function(res){
       saveBtn.disabled=false;
-      if(res.error){admFlash('تعذر حفظ صلاحيات الأدمن.',true);return;}
+      if(res.error||!res.data||!res.data.length){
+        admFlash('تعذر حفظ صلاحيات الأدمن في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:' — لم يتم تحديث أي صف')+' — جاري تحديث القائمة للتأكد.',true);
+        loadAdmins();return;
+      }
       admAdmins.forEach(function(a){if(String(a.user_id)===String(uid))a.permissions=newPerms;});
-      admFlash('تم حفظ صلاحيات الأدمن بنجاح.');
+      admFlash('تم حفظ صلاحيات الأدمن بنجاح في قاعدة البيانات.');
+      loadAdmins();
     });
     return;
   }
@@ -2006,15 +2023,42 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
   admBookings.forEach(function(b){if(String(b.id)===String(id))booking=b;});
   if(!booking)return;
   btn.disabled=true;btn.textContent='جاري إنشاء الكود…';
-  var code='WF-'+Math.floor(1000+Math.random()*9000);
-  var guard=0;
-  while(admCodes.some(function(c){return c.code===code;})&&guard<20){code='WF-'+Math.floor(1000+Math.random()*9000);guard++;}
-  sb.from('session_codes').insert({code:code,client_name:booking.name||null,booking_id:booking.id,status:'active'}).then(function(res){
-    if(res.error){btn.disabled=false;btn.textContent='إنشاء كود جلسة';admFlash('تعذر إنشاء كود الجلسة.',true);return;}
-    sb.from('bookings').update({session_code:code}).eq('id',booking.id).then(function(){
-      admFlash('تم إنشاء كود الجلسة '+code+' لحجز '+ (booking.name||'') +' — ابعتيه للعميلة على واتساب.');
-      adminLoadAll();
+  function codeFail(text){btn.disabled=false;btn.textContent='إنشاء كود جلسة';admFlash(text,true);}
+  /* The insert must run on the signed-in (authenticated) client and only
+     count as created when the database returns the saved row — otherwise a
+     silently dropped insert would show a code that was never stored, and
+     session entry would then rightly reject it. */
+  sb.auth.getSession().then(function(sessRes){
+    var session=sessRes&&sessRes.data?sessRes.data.session:null;
+    if(!session||!session.user){codeFail('انتهت جلسة تسجيل الدخول — سجّل الدخول من جديد قبل إنشاء الكود، فلم يتم إنشاء أي كود.');return;}
+    var code='WF-'+Math.floor(1000+Math.random()*9000);
+    var guard=0;
+    while(admCodes.some(function(c){return c.code===code;})&&guard<20){code='WF-'+Math.floor(1000+Math.random()*9000);guard++;}
+    sb.from('session_codes').insert({code:code,client_name:booking.name||null,booking_id:booking.id,status:'active'}).select('id,code').then(function(res){
+      if(res.error||!res.data||!res.data.length){
+        codeFail('تعذر حفظ كود الجلسة في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:' — لم يرجع أي صف محفوظ')+' — لم يتم إنشاء الكود، حاول مرة أخرى.');
+        return;
+      }
+      var savedCode=res.data[0].code||code;
+      sb.from('bookings').update({session_code:savedCode}).eq('id',booking.id).select('id').then(function(upd){
+        if(upd.error||!upd.data||!upd.data.length){
+          btn.disabled=false;btn.textContent='إنشاء كود جلسة';
+          admFlash('اتحفظ كود الجلسة '+savedCode+' في قاعدة البيانات، لكن تعذر ربطه بالحجز'+(upd.error&&upd.error.message?' — '+upd.error.message:'')+' — الكود نفسه صالح للدخول، وحدّث الصفحة للتأكد.',true);
+          adminLoadAll();
+          return;
+        }
+        admFlash('تم إنشاء كود الجلسة '+savedCode+' وحفظه في قاعدة البيانات لحجز '+(booking.name||'')+' — ابعتيه للعميلة على واتساب.');
+        adminLoadAll();
+      },function(){
+        btn.disabled=false;btn.textContent='إنشاء كود جلسة';
+        admFlash('اتحفظ كود الجلسة '+savedCode+' في قاعدة البيانات، لكن تعذر ربطه بالحجز بسبب مشكلة في الاتصال — الكود نفسه صالح للدخول.',true);
+        adminLoadAll();
+      });
+    },function(){
+      codeFail('حصلت مشكلة في الاتصال أثناء حفظ الكود — لم يتم إنشاء أي كود، حاول مرة أخرى.');
     });
+  },function(){
+    codeFail('تعذر التأكد من تسجيل الدخول — لم يتم إنشاء أي كود، حاول مرة أخرى.');
   });
 });
 
