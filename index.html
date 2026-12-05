@@ -506,6 +506,12 @@ section[id]{scroll-margin-top:84px}
 .foot-admin:hover{color:#7fd1c3}
 .adm-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:34px;box-shadow:var(--shadow-sm);max-width:520px;margin:0 auto}
 #adminLoginForm{background:transparent;border:0;padding:0;box-shadow:none}
+#admSetPasswordForm,#admForgotForm{background:transparent;border:0;padding:0;box-shadow:none}
+.adm-forgot{display:block;margin:16px auto 0;background:none;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;color:var(--teal-deep);text-decoration:underline;text-underline-offset:3px;padding:6px 10px;min-height:44px}
+.adm-forgot:hover{color:var(--teal)}
+#adminSetPasswordCard{margin:0 auto 26px}
+#adminSetPasswordCard h3{font-size:21px;font-weight:800;margin:0 0 8px}
+#adminSetPasswordCard p{color:var(--muted);font-size:15px;margin:0}
 .adm-card.wide{max-width:none}
 .adm-msg{display:none;margin-top:14px;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;background:var(--teal-soft);color:var(--teal-deep)}
 .adm-msg.err{background:#fbeae7;color:#9c3226;border:1px solid #eec5bd}
@@ -1333,6 +1339,28 @@ section[id]{scroll-margin-top:84px}
         <button class="btn btn-teal" type="submit" id="admLoginBtn" style="width:100%;margin-top:22px">تسجيل الدخول</button>
         <div class="adm-msg err" id="admLoginMsg"></div>
       </form>
+      <button type="button" class="adm-forgot" id="admForgotLink">نسيت كلمة المرور؟</button>
+      <div id="admForgotBox" style="display:none">
+        <form id="admForgotForm">
+          <label for="admForgotEmail">البريد الإلكتروني لاستعادة كلمة المرور</label>
+          <input id="admForgotEmail" type="email" required autocomplete="username" placeholder="admin@example.com" dir="ltr"/>
+          <button class="btn btn-gold" type="submit" id="admForgotBtn" style="width:100%;margin-top:18px">إرسال لينك الاستعادة</button>
+          <div class="adm-msg" id="admForgotMsg"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="adm-card" id="adminSetPasswordCard" style="display:none">
+      <h3>تعيين كلمة مرور جديدة</h3>
+      <p>وصلت من لينك دعوة أو لينك استعادة كلمة مرور، وتم تسجيل دخولك تلقائيًا. عيّن كلمة مرور لحسابك عشان تقدر تدخل بيها بعد كده من أي جهاز.</p>
+      <form id="adminSetPasswordForm">
+        <label for="admNewPassword">كلمة المرور الجديدة</label>
+        <input id="admNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="٨ أحرف على الأقل" dir="ltr"/>
+        <label for="admNewPassword2">تأكيد كلمة المرور الجديدة</label>
+        <input id="admNewPassword2" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••" dir="ltr"/>
+        <button class="btn btn-teal" type="submit" id="admSetPassBtn" style="width:100%;margin-top:22px">حفظ كلمة المرور الجديدة</button>
+        <div class="adm-msg" id="admSetPassMsg"></div>
+      </form>
     </div>
 
     <div id="adminPanel" style="display:none">
@@ -1928,9 +1956,15 @@ function adminShowLogin(){
 }
 function adminOnShow(){
   if(!sb){adminShowLogin();return;}
+  /* An invite / recovery email link is still being turned into a session —
+     wait for it instead of flashing the login form. */
+  if(typeof admAuthLinkPromise!=='undefined'&&admAuthLinkPromise){return;}
   sb.auth.getSession().then(function(res){
     var session=res&&res.data?res.data.session:null;
-    if(session&&session.user)adminShowPanel(session.user);else adminShowLogin();
+    if(session&&session.user){
+      adminShowPanel(session.user);
+      if(typeof admNeedsPassword!=='undefined'&&admNeedsPassword)showSetPasswordForm();
+    }else adminShowLogin();
   },function(){adminShowLogin();});
 }
 document.getElementById('adminLoginForm').addEventListener('submit',function(e){
@@ -1958,7 +1992,10 @@ document.getElementById('adminLoginForm').addEventListener('submit',function(e){
 });
 document.getElementById('admLogout').addEventListener('click',function(){
   if(sb)sb.auth.signOut();
-  admLoaded=false;admProfile=null;admAdmins=[];admPendingDelete=null;adminShowLogin();
+  admLoaded=false;admProfile=null;admAdmins=[];admPendingDelete=null;
+  if(typeof admNeedsPassword!=='undefined')admNeedsPassword=false;
+  if(typeof hideSetPasswordForm==='function')hideSetPasswordForm();
+  adminShowLogin();
 });
 document.getElementById('admRefresh').addEventListener('click',function(){adminLoadAll();admFlash('تم تحديث البيانات.');});
 document.getElementById('adminPanel').addEventListener('change',function(e){
@@ -2076,7 +2113,7 @@ document.getElementById('admAddForm').addEventListener('submit',function(e){
   var sbNew=null;
   try{ if(window.supabase&&window.supabase.createClient){ sbNew=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:false,autoRefreshToken:false}}); } }catch(addErr){ sbNew=null; }
   if(!sbNew){done('تعذر الاتصال بقاعدة البيانات الآن — حاول مرة أخرى بعد لحظات.',true);return;}
-  sbNew.auth.signUp({email:email,password:pass}).then(function(res){
+  sbNew.auth.signUp({email:email,password:pass,options:{emailRedirectTo:window.location.origin+window.location.pathname}}).then(function(res){
     if(res.error||!res.data){
       var m=(res.error&&res.error.message)?res.error.message:'';
       if(/already|registered|exists/i.test(m)){done('البريد الإلكتروني ده مسجل كحساب من قبل — جرّب إيميل تاني.',true);}
@@ -2107,6 +2144,198 @@ document.getElementById('admAddForm').addEventListener('submit',function(e){
       });
     });
   },function(){done('حصلت مشكلة في الاتصال — حاول مرة أخرى.',true);});
+});
+
+/* ---------- Admin: invite & password-recovery email links ----------
+   Supabase Auth email links (invite, recovery, confirmation) land back on
+   this page carrying the session in the URL — either as a hash fragment
+   (#access_token=…&refresh_token=…&type=recovery), a PKCE ?code=…, or a
+   ?token_hash=…&type=… pair. The admin route itself also lives in the
+   hash (#admin), so the tokens are read and stripped first, the session
+   is established explicitly, and only then is the admin page shown —
+   with the set-a-new-password form whenever the link was an invite or a
+   password recovery. */
+var admNeedsPassword=false;
+var admAuthLinkPromise=null;
+function showSetPasswordForm(){
+  var card=document.getElementById('adminSetPasswordCard');
+  if(card)card.style.display='block';
+}
+function hideSetPasswordForm(){
+  var card=document.getElementById('adminSetPasswordCard');
+  if(card)card.style.display='none';
+}
+function admLoginError(text){
+  adminShowLogin();
+  var msg=document.getElementById('admLoginMsg');
+  if(msg){msg.textContent=text;msg.style.display='block';}
+}
+function parseAuthLinkParams(){
+  var out={};
+  function fill(str){
+    if(!str)return;
+    try{
+      new URLSearchParams(str).forEach(function(v,k){if(out[k]===undefined)out[k]=v;});
+    }catch(e){}
+  }
+  var h=(window.location.hash||'').replace(/^#/,'');
+  if(h.indexOf('=')>-1)fill(h);
+  fill((window.location.search||'').replace(/^\?/,''));
+  return out;
+}
+function admAuthLinkFailed(){
+  admAuthLinkPromise=null;
+  admNeedsPassword=false;
+  admLoginError('اللينك ده منتهي أو غير صالح — اطلب لينك جديد من «نسيت كلمة المرور؟» تحت فورم تسجيل الدخول وحاول تاني.');
+}
+function admAuthLinkDone(session){
+  admAuthLinkPromise=null;
+  if(!session||!session.user){admAuthLinkFailed();return;}
+  try{history.replaceState(null,'','#admin');}catch(e){}
+  showPage('admin');
+  adminShowPanel(session.user);
+  if(admNeedsPassword){
+    showSetPasswordForm();
+    setTimeout(function(){
+      var card=document.getElementById('adminSetPasswordCard');
+      if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+    },120);
+  }
+}
+(function initAuthLink(){
+  if(!sb||!sb.auth)return;
+  var p=parseAuthLinkParams();
+  var hasLink=!!(p.access_token||p.code||p.token_hash||p.error||p.error_description);
+  /* Supabase may consume the link itself and announce a recovery session. */
+  if(sb.auth.onAuthStateChange){
+    sb.auth.onAuthStateChange(function(event,session){
+      if(event==='PASSWORD_RECOVERY'&&session&&session.user){
+        admNeedsPassword=true;
+        admAuthLinkDone(session);
+      }
+    });
+  }
+  if(!hasLink)return;
+  if(p.type==='recovery'||p.type==='invite')admNeedsPassword=true;
+  /* Strip the tokens from the address bar right away so the router does
+     not mistake them for a page name and they do not linger in history. */
+  try{history.replaceState(null,'','#admin');}catch(e){}
+  if(p.error||p.error_description){admAuthLinkFailed();return;}
+  var attempt=null;
+  if(p.access_token&&p.refresh_token){
+    attempt=sb.auth.setSession({access_token:p.access_token,refresh_token:p.refresh_token});
+  }else if(p.token_hash&&p.type){
+    attempt=sb.auth.verifyOtp({token_hash:p.token_hash,type:p.type});
+  }else if(p.code){
+    attempt=sb.auth.exchangeCodeForSession(p.code);
+  }
+  if(!attempt){
+    admAuthLinkPromise=sb.auth.getSession().then(function(res){
+      admAuthLinkDone(res&&res.data?res.data.session:null);
+    },function(){admAuthLinkFailed();});
+    return;
+  }
+  admAuthLinkPromise=attempt.then(function(res){
+    var session=res&&res.data?res.data.session:null;
+    if(session&&session.user){admAuthLinkDone(session);return;}
+    /* The client may already have picked the session up from the URL. */
+    sb.auth.getSession().then(function(res2){
+      admAuthLinkDone(res2&&res2.data?res2.data.session:null);
+    },function(){admAuthLinkFailed();});
+  },function(){
+    sb.auth.getSession().then(function(res2){
+      admAuthLinkDone(res2&&res2.data?res2.data.session:null);
+    },function(){admAuthLinkFailed();});
+  });
+})();
+
+/* Set a new password for the currently signed-in account (invite/recovery). */
+document.getElementById('adminSetPasswordForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var msg=document.getElementById('admSetPassMsg');
+  function showMsg(text,isErr){
+    msg.textContent=text;
+    msg.className='adm-msg'+(isErr?' err':'');
+    msg.style.display='block';
+  }
+  msg.style.display='none';
+  if(!sb){showMsg('تعذر الاتصال بقاعدة البيانات الآن — حاول مرة أخرى بعد لحظات.',true);return;}
+  var pass=document.getElementById('admNewPassword').value;
+  var pass2=document.getElementById('admNewPassword2').value;
+  if(pass.length<8){showMsg('كلمة المرور لازم تكون ٨ أحرف على الأقل.',true);return;}
+  if(pass!==pass2){showMsg('كلمة المرور وتأكيدها مش زي بعض — راجعهما وحاول تاني.',true);return;}
+  var btn=document.getElementById('admSetPassBtn');
+  btn.disabled=true;btn.style.opacity='.65';btn.textContent='جاري حفظ كلمة المرور…';
+  function btnBack(){btn.disabled=false;btn.style.opacity='';btn.textContent='حفظ كلمة المرور الجديدة';}
+  sb.auth.getSession().then(function(sessRes){
+    var session=sessRes&&sessRes.data?sessRes.data.session:null;
+    if(!session||!session.user){
+      btnBack();
+      showMsg('انتهت جلسة اللينك — اطلب لينك استعادة جديد من «نسيت كلمة المرور؟» وحاول تاني.',true);
+      return;
+    }
+    sb.auth.updateUser({password:pass}).then(function(res){
+      btnBack();
+      if(res.error){
+        showMsg('تعذر حفظ كلمة المرور الجديدة'+(res.error.message?' — '+res.error.message:'')+' — حاول مرة أخرى.',true);
+        return;
+      }
+      document.getElementById('admNewPassword').value='';
+      document.getElementById('admNewPassword2').value='';
+      admNeedsPassword=false;
+      showMsg('تم حفظ كلمة المرور الجديدة بنجاح — تقدر تدخل بيها من أي جهاز.');
+      admFlash('تم تعيين كلمة المرور الجديدة لحسابك بنجاح.');
+      setTimeout(hideSetPasswordForm,4000);
+    },function(){
+      btnBack();
+      showMsg('حصلت مشكلة في الاتصال أثناء حفظ كلمة المرور — حاول مرة أخرى.',true);
+    });
+  },function(){
+    btnBack();
+    showMsg('تعذر التأكد من تسجيل الدخول — حاول مرة أخرى.',true);
+  });
+});
+
+/* "Forgot password" — email a Supabase Auth recovery link that lands
+   back on this page (never localhost), where the set-password form opens. */
+document.getElementById('admForgotLink').addEventListener('click',function(){
+  var box=document.getElementById('admForgotBox');
+  var open=box.style.display!=='none';
+  box.style.display=open?'none':'block';
+  if(!open){
+    var loginEmail=document.getElementById('admEmail').value.trim();
+    var forgotEmail=document.getElementById('admForgotEmail');
+    if(loginEmail&&!forgotEmail.value)forgotEmail.value=loginEmail;
+    setTimeout(function(){forgotEmail.focus();},60);
+  }
+});
+document.getElementById('admForgotForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var msg=document.getElementById('admForgotMsg');
+  function showMsg(text,isErr){
+    msg.textContent=text;
+    msg.className='adm-msg'+(isErr?' err':'');
+    msg.style.display='block';
+  }
+  msg.style.display='none';
+  if(!sb){showMsg('تعذر الاتصال بقاعدة البيانات الآن — حاول مرة أخرى بعد لحظات.',true);return;}
+  var email=document.getElementById('admForgotEmail').value.trim();
+  if(!email){showMsg('اكتب البريد الإلكتروني الأول.',true);return;}
+  var btn=document.getElementById('admForgotBtn');
+  btn.disabled=true;btn.style.opacity='.65';btn.textContent='جاري إرسال اللينك…';
+  sb.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin+window.location.pathname
+  }).then(function(res){
+    btn.disabled=false;btn.style.opacity='';btn.textContent='إرسال لينك الاستعادة';
+    if(res.error){
+      showMsg('تعذر إرسال لينك الاستعادة'+(res.error.message?' — '+res.error.message:'')+' — اتأكد من البريد الإلكتروني وحاول تاني.',true);
+      return;
+    }
+    showMsg('لو البريد الإلكتروني ده مسجل كحساب إدارة، هيوصلك لينك استعادة كلمة المرور عليه خلال دقائق — افتحه من نفس الموبايل وستظهر لك صفحة تعيين كلمة مرور جديدة هنا.');
+  },function(){
+    btn.disabled=false;btn.style.opacity='';btn.textContent='إرسال لينك الاستعادة';
+    showMsg('حصلت مشكلة في الاتصال — حاول مرة أخرى.',true);
+  });
 });
 
 /* Initial route */
