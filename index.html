@@ -364,9 +364,18 @@ textarea{min-height:92px;resize:vertical}
 .room-stage.open{display:block}
 .room-stage .stage-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .room-stage .stage-head b{font-family:"Cairo",sans-serif;font-size:17px}
-.room-stage .room-mount{width:100%;aspect-ratio:16/10;border-radius:20px;background:#0c1622;overflow:hidden}
+.room-stage .room-screen{position:relative;width:100%;aspect-ratio:16/10;border-radius:20px;background:#0c1622;overflow:hidden}
+.room-stage .room-mount{width:100%;height:100%}
 .room-stage .room-mount iframe{width:100%;height:100%;border:0;display:block}
-@media(max-width:640px){.room-stage .room-mount{aspect-ratio:3/4.4}.room-info,.room-panel{padding:30px 24px}.room-stage{padding:0 24px 30px}}
+.room-stage .room-screen:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.room-stage .room-screen:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.room-stage .room-screen.fs-on{position:fixed;inset:0;width:100%;height:100dvh;aspect-ratio:auto;border-radius:0;z-index:200}
+.room-stage .stage-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.room-screen-bar{display:none;position:absolute;top:12px;inset-inline-start:12px;z-index:6}
+.room-screen:fullscreen .room-screen-bar,.room-screen:-webkit-full-screen .room-screen-bar,.room-screen.fs-on .room-screen-bar{display:block}
+.fs-chip{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font-family:"Cairo",sans-serif;font-weight:800;font-size:14.5px;color:#fff;background:rgba(12,22,34,.78);padding:10px 18px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.35);min-height:44px}
+.fs-chip svg{width:17px;height:17px;flex:none}
+@media(max-width:640px){.room-stage .room-screen{aspect-ratio:3/4.4}.room-info,.room-panel{padding:30px 24px}.room-stage{padding:0 24px 30px}}
 
 /* ---------- FAQ ---------- */
 .faq-wrap{max-width:780px;margin:0 auto}
@@ -1208,10 +1217,19 @@ section[id]{scroll-margin-top:84px}
       <div class="room-stage" id="roomStage">
         <div class="stage-head">
           <b>جلستك بدأت — أهلًا بيكي</b>
-          <button class="btn btn-ghost btn-sm" id="leaveRoom" type="button">إنهاء الجلسة وإغلاق الغرفة</button>
+          <div class="stage-actions">
+            <button class="btn btn-teal btn-sm" id="fsRoom" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>ملء الشاشة</span></button>
+            <button class="btn btn-ghost btn-sm" id="leaveRoom" type="button">إنهاء الجلسة وإغلاق الغرفة</button>
+          </div>
         </div>
-        <div class="room-mount" id="roomMount"></div>
-        <p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">لو الدكتورة لسه مدخلتش، استني لحظات جوه الغرفة وهي هتنضم في المعاد المتفق عليه. ولو ظهرت شاشة «انتظار المشرف»، استني الدكتورة تدخل الغرفة الأول — مش محتاجة تعملي أي تسجيل دخول أو حساب، وأول ما الدكتورة تدخل هتنضمي للجلسة على طول. ولو واجهتك أي مشكلة تقنية، كلميها واتساب على 01014684426.</p>
+        <div class="room-screen" id="roomScreen">
+          <div class="room-mount" id="roomMount"></div>
+          <div class="room-screen-bar">
+            <button class="fs-chip" id="fsRoomExit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg><span>تصغير الشاشة</span></button>
+          </div>
+        </div>
+        <p id="audioNote" style="display:none;background:var(--teal-soft);color:var(--teal-deep);border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;margin:12px 0 0">اخترتِ «صوت فقط»: من شاشة الانضمام اللي هتظهر لك، اقفلي الكاميرا قبل ما تدوسي انضمام — وكده جلستك هتكون بالصوت بس.</p>
+        <p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">بمجرد ما تدخلي الكود هتخشي الجلسة على طول — من غير حساب ومن غير انتظار حد. ولو واجهتك أي مشكلة تقنية، كلمي الدكتورة واتساب على 01014684426.</p>
       </div>
     </div>
   </div>
@@ -1318,7 +1336,7 @@ section[id]{scroll-margin-top:84px}
       <h2>قبل ما تحجزي</h2>
     </div>
     <details class="rv"><summary>الجلسة الأونلاين بتتعمل فين؟ محتاجة أنزل تطبيق؟</summary><p>لا، مش محتاجة تنزلي أي حاجة. الجلسة بتتم جوه الموقع نفسه في صفحة «الجلسات الأونلاين»: بعد تأكيد حجزك ودفعك هيوصلك كود خاص على واتساب، وفي معادك دوسي زرار «دخول الجلسة» واكتبي الكود — المكالمة هتبدأ على طول، فيديو أو صوت حسب اختيارك.</p></details>
-    <details class="rv"><summary>ينفع أحضر الجلسة صوت بس من غير كاميرا؟</summary><p>أيوه طبعًا. عند دخول غرفة الجلسة اختاري «صوت فقط» والكاميرا مش هتفتح خالص. وده اختيارك الكامل في أي جلسة ومن غير ما تحتاجي تبرري.</p></details>
+    <details class="rv"><summary>ينفع أحضر الجلسة صوت بس من غير كاميرا؟</summary><p>أيوه طبعًا. عند دخول غرفة الجلسة اختاري «صوت فقط»، ومن شاشة الانضمام اقفلي الكاميرا قبل ما تدوسي انضمام — وكده جلستك هتكون بالصوت بس. وده اختيارك الكامل في أي جلسة ومن غير ما تحتاجي تبرري.</p></details>
     <details class="rv"><summary>إيه رسوم الجلسة وبدفع ازاي؟</summary><p>الرسوم بتختلف حسب نوع الجلسة ومدتها، فتواصلي على واتساب 01014684426 لمعرفة رسوم جلستك بالظبط. الدفع للجلسات الأونلاين بإنستا باي أو فودافون كاش قبل الجلسة، وللحضوري داخل الفرع.</p></details>
     <details class="rv"><summary>اللي هقوله في الجلسة هيبقى سري؟</summary><p>تمامًا. كل ما يُقال داخل الجلسة سري ولا يُشارك مع أي طرف. غرفة الجلسة خاصة بكود شخصي ليكي لوحدك، والجلسات لا يتم تسجيلها.</p></details>
     <details class="rv"><summary>أنا بره مصر، ينفع أحجز؟</summary><p>أيوه — الدكتورة بتقدم جلسات أونلاين لعملاء في السعودية والإمارات والكويت وقطر وعُمان والبحرين ولبنان وتونس والمغرب والجزائر وليبيا، والمعاد بيتم تنسيقه حسب توقيت بلدك، والجلسة بتتم جوه الموقع من أي مكان.</p></details>
@@ -1385,7 +1403,7 @@ section[id]{scroll-margin-top:84px}
 
       <div id="admSecCodes">
         <h3 class="adm-sec-title">أكواد الجلسات <span class="cnt" id="admCodesCnt">٠</span></h3>
-        <div style="background:var(--teal-soft);color:var(--teal-deep);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;line-height:1.8;margin-bottom:18px">تنبيه مهم قبل كل جلسة: ادخلي الغرفة قبل معاد الجلسة بدقائق من زرار «دخول الجلسة» اللي جنب الكود، وسجّلي دخول Jitsi مرة واحدة بحساب جوجل عشان تبقي مشرفة الغرفة — وبعدها العميلة هتدخل بالكود على طول من غير أي حساب.</div>
+        <div style="background:var(--teal-soft);color:var(--teal-deep);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;line-height:1.8;margin-bottom:18px">العميلة بتدخل الكود وبتخش الجلسة على طول من غير حساب ومن غير انتظار — وانتِ بتدخلي نفس الغرفة من زرار «دخول الجلسة» اللي جنب الكود.</div>
         <form id="admCodeForm">
           <label for="admCodeName">اسم العميلة</label>
           <input id="admCodeName" type="text" required placeholder="اسم العميلة اللي هتستلم الكود"/>
@@ -1691,63 +1709,38 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
   });
 });
 
-/* ---------- Session room (embedded Jitsi call opened by the client's private code) ---------- */
-/* The room is embedded through the official Jitsi External API with deep linking
-   disabled, so mobile browsers join the call directly inside the site instead of
-   showing Jitsi's "Join in app / Join in browser" choice screen or an app download
-   prompt. If the API script cannot load, a plain iframe with the same
-   disableDeepLinking setting is used as a fallback. */
-var jitsiApi=null;
+/* ---------- Session room (embedded Digital Samba call opened by the client's private code) ---------- */
+/* The code gate (Supabase check) runs before this is ever called. The call
+   itself is the clinic's fixed public Digital Samba room, embedded with the
+   provider's official iframe: guests join with just their name — no account
+   and no waiting for a moderator. Digital Samba's embed link has no
+   camera-off switch, so audio-only sessions show a short note asking the
+   client to turn the camera off on the join screen before entering. */
+var SAMBA_ROOM_URL='https://dr-wafaa-clinic.digitalsamba.com/dr-wafaa-clinic';
 function disposeSession(){
-  if(jitsiApi){try{jitsiApi.dispose();}catch(e){} jitsiApi=null;}
+  resetRoomFs();
   var mount=document.getElementById('roomMount');
   if(mount)mount.innerHTML='';
+  var note=document.getElementById('audioNote');
+  if(note)note.style.display='none';
 }
 function startSession(code,audio){
-  var room='DrWafaaClinic-'+code;
   disposeSession();
   var stage=document.getElementById('roomStage');
   stage.classList.add('open');
   setTimeout(function(){stage.scrollIntoView({behavior:'smooth',block:'center'});},90);
+  var note=document.getElementById('audioNote');
+  if(note)note.style.display=audio?'block':'none';
   var mount=document.getElementById('roomMount');
-  function fallbackIframe(){
-    var cfg='#config.prejoinPageEnabled=false&config.disableDeepLinking=true&config.startWithVideoMuted='+(audio?'true':'false')+'&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.TOOLBAR_BUTTONS=%5B%22microphone%22%2C%22camera%22%2C%22closedcaptions%22%2C%22desktop%22%2C%22fullscreen%22%2C%22hangup%22%2C%22chat%22%2C%22raisehand%22%2C%22tileview%22%5D';
-    var f=document.createElement('iframe');
-    f.title='غرفة جلسة د. وفاء الصادق';
-    f.setAttribute('allow','camera; microphone; fullscreen; display-capture; autoplay');
-    f.setAttribute('referrerpolicy','no-referrer');
-    f.src='https://meet.jit.si/'+room+cfg;
-    mount.innerHTML='';
-    mount.appendChild(f);
-  }
-  function launch(){
-    if(typeof JitsiMeetExternalAPI==='undefined'){fallbackIframe();return;}
-    try{
-      jitsiApi=new JitsiMeetExternalAPI('meet.jit.si',{
-        roomName:room,
-        parentNode:mount,
-        width:'100%',
-        height:'100%',
-        configOverwrite:{
-          prejoinPageEnabled:false,
-          prejoinConfig:{enabled:false},
-          disableDeepLinking:true,
-          startWithVideoMuted:!!audio,
-          startWithAudioMuted:false
-        },
-        interfaceConfigOverwrite:{
-          MOBILE_APP_PROMO:false,
-          TOOLBAR_BUTTONS:['microphone','camera','closedcaptions','desktop','fullscreen','hangup','chat','raisehand','tileview']
-        }
-      });
-    }catch(e){fallbackIframe();}
-  }
-  if(typeof JitsiMeetExternalAPI!=='undefined'){launch();return;}
-  var s=document.createElement('script');
-  s.src='https://meet.jit.si/external_api.js';
-  s.onload=launch;
-  s.onerror=fallbackIframe;
-  document.head.appendChild(s);
+  var f=document.createElement('iframe');
+  f.setAttribute('width','100%');
+  f.setAttribute('height','600');
+  f.src=SAMBA_ROOM_URL;
+  f.title='Video call';
+  f.setAttribute('frameborder','0');
+  f.setAttribute('allow','microphone; camera; autoplay; display-capture');
+  mount.innerHTML='';
+  mount.appendChild(f);
 }
 function cleanCode(raw){return raw.replace(/[^A-Za-z0-9]/g,'').toUpperCase();}
 document.getElementById('roomForm').addEventListener('submit',function(e){
@@ -1775,6 +1768,67 @@ document.getElementById('leaveRoom').addEventListener('click',function(){
   disposeSession();
   document.getElementById('roomStage').classList.remove('open');
   document.getElementById('room').scrollIntoView({behavior:'smooth'});
+});
+
+/* ---------- Fullscreen toggle for the session room ---------- */
+/* Uses the standard/webkit Fullscreen API on the room screen where available.
+   iPhone Safari does not support fullscreen for page elements, so there it
+   falls back to a fixed full-viewport mode — the same button toggles back. */
+function roomScreenEl(){return document.getElementById('roomScreen');}
+function nativeFsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+function roomFsOn(){
+  var sc=roomScreenEl();
+  return !!nativeFsEl()||!!(sc&&sc.classList.contains('fs-on'));
+}
+function syncFsBtn(){
+  var on=roomFsOn();
+  var b=document.getElementById('fsRoom');
+  if(b){
+    b.querySelector('span').textContent=on?'تصغير الشاشة':'ملء الشاشة';
+    b.setAttribute('aria-pressed',on?'true':'false');
+  }
+}
+function exitRoomFs(){
+  var sc=roomScreenEl();
+  if(sc&&sc.classList.contains('fs-on')){sc.classList.remove('fs-on');document.body.style.overflow='';}
+  if(nativeFsEl()){
+    if(document.exitFullscreen)document.exitFullscreen();
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+  }
+  syncFsBtn();
+}
+function resetRoomFs(){exitRoomFs();}
+function enterFallbackFs(){
+  var sc=roomScreenEl();
+  if(!sc)return;
+  sc.classList.add('fs-on');
+  document.body.style.overflow='hidden';
+  syncFsBtn();
+}
+function toggleRoomFs(){
+  if(roomFsOn()){exitRoomFs();return;}
+  var sc=roomScreenEl();
+  if(!sc)return;
+  var req=sc.requestFullscreen||sc.webkitRequestFullscreen;
+  if(req){
+    try{
+      var p=req.call(sc);
+      if(p&&typeof p.catch==='function'){p.catch(function(){enterFallbackFs();});}
+      setTimeout(syncFsBtn,80);
+    }catch(e){enterFallbackFs();}
+  }else{
+    enterFallbackFs();
+  }
+}
+document.getElementById('fsRoom').addEventListener('click',toggleRoomFs);
+document.getElementById('fsRoomExit').addEventListener('click',toggleRoomFs);
+document.addEventListener('fullscreenchange',syncFsBtn);
+document.addEventListener('webkitfullscreenchange',syncFsBtn);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    var sc=roomScreenEl();
+    if(sc&&sc.classList.contains('fs-on'))exitRoomFs();
+  }
 });
 
 /* ---------- Quick code-entry dialog (gold "دخول الجلسة" buttons) ---------- */
@@ -2174,9 +2228,9 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
     var rawCode=enterBtn.getAttribute('data-enter-session')||'';
     var cleaned=cleanCode(rawCode);
     if(cleaned.length<3){admFlash('كود الجلسة غير مكتمل — تعذر دخول الجلسة.',true);return;}
-    /* Join the exact same room the client enters with this code: the room
-       name is derived from the code itself, and the code's own session
-       type decides video vs audio-only, exactly as stored for the code. */
+    /* Join the exact same Digital Samba room the client enters with this
+       code, and let the code's own session type decide video vs
+       audio-only, exactly as stored for the code. */
     var modeVal=(enterBtn.getAttribute('data-enter-mode')||'').toLowerCase();
     admCodes.forEach(function(c){if(String(c.code)===String(rawCode)&&c.session_type)modeVal=String(c.session_type).toLowerCase();});
     var audioOnly=(modeVal==='audio'||modeVal==='voice'||modeVal==='صوت'||modeVal==='صوت فقط');
