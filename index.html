@@ -364,8 +364,9 @@ textarea{min-height:92px;resize:vertical}
 .room-stage.open{display:block}
 .room-stage .stage-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .room-stage .stage-head b{font-family:"Cairo",sans-serif;font-size:17px}
-.room-stage iframe{width:100%;aspect-ratio:16/10;border:0;border-radius:20px;background:#0c1622;display:block}
-@media(max-width:640px){.room-stage iframe{aspect-ratio:3/4.4}.room-info,.room-panel{padding:30px 24px}.room-stage{padding:0 24px 30px}}
+.room-stage .room-mount{width:100%;aspect-ratio:16/10;border-radius:20px;background:#0c1622;overflow:hidden}
+.room-stage .room-mount iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:640px){.room-stage .room-mount{aspect-ratio:3/4.4}.room-info,.room-panel{padding:30px 24px}.room-stage{padding:0 24px 30px}}
 
 /* ---------- FAQ ---------- */
 .faq-wrap{max-width:780px;margin:0 auto}
@@ -1209,7 +1210,7 @@ section[id]{scroll-margin-top:84px}
           <b>جلستك بدأت — أهلًا بيكي</b>
           <button class="btn btn-ghost btn-sm" id="leaveRoom" type="button">إنهاء الجلسة وإغلاق الغرفة</button>
         </div>
-        <iframe id="roomFrame" title="غرفة جلسة د. وفاء الصادق" allow="camera; microphone; fullscreen; display-capture; autoplay" referrerpolicy="no-referrer"></iframe>
+        <div class="room-mount" id="roomMount"></div>
         <p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">لو الدكتورة لسه مدخلتش، استني لحظات جوه الغرفة وهي هتنضم في المعاد المتفق عليه. ولو واجهتك أي مشكلة تقنية، كلميها واتساب على 01014684426.</p>
       </div>
     </div>
@@ -1690,14 +1691,62 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
 });
 
 /* ---------- Session room (embedded Jitsi call opened by the client's private code) ---------- */
+/* The room is embedded through the official Jitsi External API with deep linking
+   disabled, so mobile browsers join the call directly inside the site instead of
+   showing Jitsi's "Join in app / Join in browser" choice screen or an app download
+   prompt. If the API script cannot load, a plain iframe with the same
+   disableDeepLinking setting is used as a fallback. */
+var jitsiApi=null;
+function disposeSession(){
+  if(jitsiApi){try{jitsiApi.dispose();}catch(e){} jitsiApi=null;}
+  var mount=document.getElementById('roomMount');
+  if(mount)mount.innerHTML='';
+}
 function startSession(code,audio){
   var room='DrWafaaClinic-'+code;
-  var cfg='#config.prejoinPageEnabled=false&config.startWithVideoMuted='+(audio?'true':'false')+'&interfaceConfig.TOOLBAR_BUTTONS=%5B%22microphone%22%2C%22camera%22%2C%22closedcaptions%22%2C%22desktop%22%2C%22fullscreen%22%2C%22hangup%22%2C%22chat%22%2C%22raisehand%22%2C%22tileview%22%5D';
-  var frame=document.getElementById('roomFrame');
-  frame.src='https://meet.jit.si/'+room+cfg;
+  disposeSession();
   var stage=document.getElementById('roomStage');
   stage.classList.add('open');
   setTimeout(function(){stage.scrollIntoView({behavior:'smooth',block:'center'});},90);
+  var mount=document.getElementById('roomMount');
+  function fallbackIframe(){
+    var cfg='#config.prejoinPageEnabled=false&config.disableDeepLinking=true&config.startWithVideoMuted='+(audio?'true':'false')+'&interfaceConfig.MOBILE_APP_PROMO=false&interfaceConfig.TOOLBAR_BUTTONS=%5B%22microphone%22%2C%22camera%22%2C%22closedcaptions%22%2C%22desktop%22%2C%22fullscreen%22%2C%22hangup%22%2C%22chat%22%2C%22raisehand%22%2C%22tileview%22%5D';
+    var f=document.createElement('iframe');
+    f.title='غرفة جلسة د. وفاء الصادق';
+    f.setAttribute('allow','camera; microphone; fullscreen; display-capture; autoplay');
+    f.setAttribute('referrerpolicy','no-referrer');
+    f.src='https://meet.jit.si/'+room+cfg;
+    mount.innerHTML='';
+    mount.appendChild(f);
+  }
+  function launch(){
+    if(typeof JitsiMeetExternalAPI==='undefined'){fallbackIframe();return;}
+    try{
+      jitsiApi=new JitsiMeetExternalAPI('meet.jit.si',{
+        roomName:room,
+        parentNode:mount,
+        width:'100%',
+        height:'100%',
+        configOverwrite:{
+          prejoinPageEnabled:false,
+          prejoinConfig:{enabled:false},
+          disableDeepLinking:true,
+          startWithVideoMuted:!!audio,
+          startWithAudioMuted:false
+        },
+        interfaceConfigOverwrite:{
+          MOBILE_APP_PROMO:false,
+          TOOLBAR_BUTTONS:['microphone','camera','closedcaptions','desktop','fullscreen','hangup','chat','raisehand','tileview']
+        }
+      });
+    }catch(e){fallbackIframe();}
+  }
+  if(typeof JitsiMeetExternalAPI!=='undefined'){launch();return;}
+  var s=document.createElement('script');
+  s.src='https://meet.jit.si/external_api.js';
+  s.onload=launch;
+  s.onerror=fallbackIframe;
+  document.head.appendChild(s);
 }
 function cleanCode(raw){return raw.replace(/[^A-Za-z0-9]/g,'').toUpperCase();}
 document.getElementById('roomForm').addEventListener('submit',function(e){
@@ -1722,7 +1771,7 @@ document.getElementById('roomForm').addEventListener('submit',function(e){
   });
 });
 document.getElementById('leaveRoom').addEventListener('click',function(){
-  document.getElementById('roomFrame').src='about:blank';
+  disposeSession();
   document.getElementById('roomStage').classList.remove('open');
   document.getElementById('room').scrollIntoView({behavior:'smooth'});
 });
