@@ -499,6 +499,33 @@ section[id]{scroll-margin-top:84px}
   .hero-cta .btn{font-size:13px}
   .cta-row .btn{font-size:13.5px}
 }
+
+/* ---------- Admin ---------- */
+.foot-admin{display:inline-block;margin-inline-start:14px;color:#8fa9bf;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.foot-admin:hover{color:#7fd1c3}
+.adm-card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:34px;box-shadow:var(--shadow-sm);max-width:520px;margin:0 auto}
+#adminLoginForm{background:transparent;border:0;padding:0;box-shadow:none}
+.adm-card.wide{max-width:none}
+.adm-msg{display:none;margin-top:14px;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;background:var(--teal-soft);color:var(--teal-deep)}
+.adm-msg.err{background:#fbeae7;color:#9c3226;border:1px solid #eec5bd}
+@media(prefers-color-scheme:dark){.adm-msg.err{background:#3a2320;color:#f0a294;border-color:#5c3a34}}
+.adm-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+.adm-bar .who{font-weight:800;font-family:"Cairo",sans-serif;font-size:16px;margin-inline-end:auto}
+.adm-sec-title{font-size:21px;font-weight:800;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+.adm-sec-title .cnt{background:var(--teal-soft);color:var(--teal-deep);font-size:13.5px;font-weight:800;border-radius:999px;padding:2px 12px;font-family:"Cairo",sans-serif}
+.adm-item{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow-sm);margin-bottom:12px}
+.adm-item .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.adm-item .top b{font-family:"Cairo",sans-serif;font-size:17px}
+.adm-item .when{color:var(--muted);font-size:13px;margin-inline-start:auto}
+.adm-meta{color:var(--muted);font-size:14.5px;line-height:1.75}
+.adm-meta b{color:var(--ink)}
+.adm-meta a{color:var(--teal-deep);font-weight:800;text-decoration:none}
+.adm-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.adm-actions label{margin:0;font-size:14px}
+.adm-actions select{width:auto;min-width:140px;padding:9px 12px;font-size:14.5px;min-height:44px}
+.adm-code{font-family:"Cairo",sans-serif;font-weight:800;font-size:16px;letter-spacing:.08em;background:var(--teal-soft);color:var(--teal-deep);border-radius:10px;padding:4px 14px;direction:ltr;display:inline-block}
+.adm-empty{background:var(--surface);border:1px dashed var(--line);border-radius:22px;padding:26px;text-align:center;color:var(--muted);font-weight:700}
+.adm-loading{text-align:center;color:var(--muted);font-weight:700;padding:20px}
 </style>
 </head>
 <body>
@@ -1275,6 +1302,48 @@ section[id]{scroll-margin-top:84px}
   </div>
 </section>
 </div>
+
+<!-- ==================== PAGE: ADMIN ==================== -->
+<div class="page" id="page-admin">
+<section id="admin">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">الإدارة</div>
+      <h2>لوحة إدارة الموقع</h2>
+      <p>الحجوزات والتسجيلات وأكواد الجلسات المحفوظة في قاعدة البيانات — للدكتورة وفريق العمل فقط.</p>
+    </div>
+
+    <div class="adm-card" id="adminLoginCard">
+      <form id="adminLoginForm">
+        <label for="admEmail">البريد الإلكتروني</label>
+        <input id="admEmail" type="email" required autocomplete="username" placeholder="admin@example.com" dir="ltr"/>
+        <label for="admPass">كلمة المرور</label>
+        <input id="admPass" type="password" required autocomplete="current-password" placeholder="••••••••" dir="ltr"/>
+        <button class="btn btn-teal" type="submit" id="admLoginBtn" style="width:100%;margin-top:22px">تسجيل الدخول</button>
+        <div class="adm-msg err" id="admLoginMsg"></div>
+      </form>
+    </div>
+
+    <div id="adminPanel" style="display:none">
+      <div class="adm-bar">
+        <span class="who" id="admWho"></span>
+        <button class="btn btn-ghost btn-sm" type="button" id="admRefresh">تحديث البيانات</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="admLogout">تسجيل الخروج</button>
+      </div>
+      <div class="adm-msg" id="admMsg"></div>
+
+      <h3 class="adm-sec-title">الحجوزات <span class="cnt" id="admBookingsCnt">٠</span></h3>
+      <div id="admBookings"><div class="adm-loading">جاري تحميل الحجوزات…</div></div>
+
+      <h3 class="adm-sec-title">أكواد الجلسات <span class="cnt" id="admCodesCnt">٠</span></h3>
+      <div id="admCodes"><div class="adm-loading">جاري تحميل الأكواد…</div></div>
+
+      <h3 class="adm-sec-title">التسجيلات <span class="cnt" id="admRegsCnt">٠</span></h3>
+      <div id="admRegs"><div class="adm-loading">جاري تحميل التسجيلات…</div></div>
+    </div>
+  </div>
+</section>
+</div>
 </main>
 
 <footer id="contact">
@@ -1299,7 +1368,7 @@ section[id]{scroll-margin-top:84px}
         <li><a href="#articles">اقرأي المقالات</a></li>
       </ul></div>
     </div>
-    <p class="foot-bottom">© د. وفاء الصادق — جميع الحقوق محفوظة. هذا الموقع للتعريف بالخدمات والحجز، ولا يغني محتواه عن جلسة تقييم مع مختص.</p>
+    <p class="foot-bottom">© د. وفاء الصادق — جميع الحقوق محفوظة. هذا الموقع للتعريف بالخدمات والحجز، ولا يغني محتواه عن جلسة تقييم مع مختص.<a class="foot-admin" href="#admin">دخول الإدارة</a></p>
   </div>
 </footer>
 
@@ -1335,6 +1404,7 @@ section[id]{scroll-margin-top:84px}
   </form>
 </div></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 var ARTICLES={
 a1:{title:"العقاب التربوي: بناء، لا تكسير…",meta:"تربية الأطفال · بقلم د. وفاء الصادق",body:"<p>أكبر غلطة بيقع فيها أهل كتير هي الخلط بين «العقاب» و«الإهانة». الطفل اللي بيتصرخ فيه أو بيتهان أو بيتضرب ممكن يسكت لحظتها، بس هو متعلمش الصح — هو اتعلم يخاف، أو يكذب، أو يعمل الغلط من وراكي.</p><p><strong>العقاب التربوي هدفه التعليم، ليس كسر النفس.</strong> يعني كل نتيجة لسلوك الطفل لازم تكون مرتبطة بالسلوك نفسه، ومفهومة، ومتفق عليها من قبل ما تحصل.</p><p><strong>ازاي نطبقه بهدوء ووضوح؟</strong></p><p>١) علّمي طفلك المسؤولية: لو كسر لعبته عن قصد، مش هتتعود فورًا — هيتحمل نتيجة فعله.<br/>٢) الحدود ثابتة: القاعدة اللي قلناها النهاردة هي نفسها بتاعة بكرة، لأن التذبذب بيعلّم الطفل يختبرك كل مرة.<br/>٣) الصوت الهادي أقوى من الصريخ: اتكلمي من مستوى نظره، بجمل قصيرة وواضحة.<br/>٤) امدحي الصح أكتر ما تعاقبي الغلط: الطفل بيكرر السلوك اللي بياخد عليه انتباه.</p><p>الطفل مش محتاج أهل «شديدين»، هو محتاج أهل واضحين وثابتين وحنينين. ولو السلوكيات الصعبة متكررة ومش بتتحسن، جلسة تعديل سلوك بخطة ABA واضحة ممكن تختصر عليكي شهور من المحاولات العشوائية.</p>"},
@@ -1348,6 +1418,79 @@ document.getElementById('dBook').addEventListener('click',function(){dlg.close()
 dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
 document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('navLinks').classList.toggle('open');});
 
+/* ---------- Supabase (bookings, registrations, session codes, admin auth) ---------- */
+var SB_URL='https://andqrtwnhxszjbyaubju.supabase.co';
+var SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZHFydHduaHhzempieWF1Ymp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTc5NTMsImV4cCI6MjExMjA3Mzk1M30.duRqZQRKN4ZySW9PtJwuw8KAEctOTsDG5M490-hsVbg';
+var sb=null;
+try{ if(window.supabase&&window.supabase.createClient){ sb=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:false,autoRefreshToken:false}}); } }catch(sbErr){ sb=null; }
+
+/* Verify a session code against the database (RPC verify_session_code).
+   Resolves to 'valid', 'invalid', or 'unknown' (database unreachable / not
+   configured) — on 'unknown' the caller keeps the previous behaviour so a
+   network hiccup never locks a client out of her own session. */
+function interpretVerify(data){
+  if(data===true)return 'valid';
+  if(data===false||data===null||data===undefined)return 'invalid';
+  if(Object.prototype.toString.call(data)==='[object Array]'){
+    if(!data.length)return 'invalid';
+    return interpretVerify(data[0]);
+  }
+  if(typeof data==='object'){
+    var keys=['valid','is_valid','exists','ok','verified','active','found'];
+    for(var i=0;i<keys.length;i++){ if(typeof data[keys[i]]==='boolean')return data[keys[i]]?'valid':'invalid'; }
+    if(typeof data.status==='string'){ var st=data.status.toLowerCase(); return (st==='active'||st==='valid'||st==='unused'||st==='new')?'valid':'invalid'; }
+    return 'valid';
+  }
+  if(typeof data==='string'){
+    var s=data.trim().toLowerCase();
+    if(s==='true'||s==='valid'||s==='active')return 'valid';
+    if(s==='false'||s==='invalid'||s==='not_found'||s==='expired'||s==='used')return 'invalid';
+    return 'unknown';
+  }
+  return 'unknown';
+}
+function verifySessionCode(raw){
+  return new Promise(function(resolve){
+    if(!sb){resolve('unknown');return;}
+    var trimmed=(raw||'').trim();
+    var variants=[];[trimmed,trimmed.toUpperCase(),cleanCode(trimmed)].forEach(function(v){if(v&&variants.indexOf(v)<0)variants.push(v);});
+    if(!variants.length){resolve('invalid');return;}
+    var paramNames=['p_code','code','session_code','p_session_code','input_code','code_input','in_code'];
+    var vi=0;
+    function tryVariant(){
+      if(vi>=variants.length){tableFallback();return;}
+      var code=variants[vi];var pi=0;
+      function tryParam(){
+        if(pi>=paramNames.length){vi++;tryVariant();return;}
+        var args={};args[paramNames[pi]]=code;pi++;
+        sb.rpc('verify_session_code',args).then(function(res){
+          if(res.error){tryParam();return;}
+          var verdict=interpretVerify(res.data);
+          if(verdict==='unknown'){tryParam();return;}
+          resolve(verdict);
+        },function(){tryParam();});
+      }
+      tryParam();
+    }
+    function tableFallback(){
+      var ti=0;
+      function next(){
+        if(ti>=variants.length){resolve('unknown');return;}
+        var code=variants[ti];ti++;
+        sb.from('session_codes').select('code,status').eq('code',code).limit(1).then(function(res){
+          if(res.error||!res.data){next();return;}
+          if(res.data.length){
+            var st=(res.data[0].status||'active').toLowerCase();
+            resolve((st==='active'||st==='valid'||st==='unused'||st==='new')?'valid':'invalid');
+          }else next();
+        },function(){next();});
+      }
+      next();
+    }
+    tryVariant();
+  });
+}
+
 /* ---------- Page router ---------- */
 var ROUTES={
   home:['home'],top:['home'],
@@ -1355,7 +1498,8 @@ var ROUTES={
   about:['about'],books:['about','books'],
   articles:['articles'],
   online:['online'],room:['online','room'],
-  booking:['booking'],faq:['booking','faq']
+  booking:['booking'],faq:['booking','faq'],
+  admin:['admin']
 };
 var curPage='home';
 function showPage(name,anchor){
@@ -1369,6 +1513,7 @@ function showPage(name,anchor){
   }
   window.scrollTo(0,0);
   revealSweep();
+  if(name==='admin'&&typeof adminOnShow==='function')adminOnShow();
 }
 function routeFromHash(){
   var h=(location.hash||'#home').replace('#','');
@@ -1387,7 +1532,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
 });
 window.addEventListener('hashchange',routeFromHash);
 
-/* ---------- Booking form -> WhatsApp ---------- */
+/* ---------- Booking form -> saved to Supabase + WhatsApp ---------- */
 document.getElementById('bookForm').addEventListener('submit',function(e){
   e.preventDefault();
   var name=document.getElementById('fName').value.trim();
@@ -1402,8 +1547,32 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
   if(date)lines.push("اليوم المفضل: "+date);
   if(notes)lines.push("ملاحظات: "+notes);
   var url="https://wa.me/201014684426?text="+encodeURIComponent(lines.join("\n"));
-  document.getElementById('formMsg').style.display='block';
+  var msg=document.getElementById('formMsg');
+  msg.style.display='block';
+  msg.textContent='تمام! جاري حفظ حجزك وفتح واتساب…';
   window.open(url,'_blank');
+  if(sb){
+    sb.from('bookings').insert({
+      name:name,
+      phone:phone,
+      service:service,
+      mode:mode,
+      branch:branch,
+      preferred_date:date?date:null,
+      notes:notes?notes:null,
+      status:'new'
+    }).then(function(res){
+      if(res.error){
+        msg.textContent='تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426 — لو واجهتك أي مشكلة كلمينا مباشرة على نفس الرقم.';
+      }else{
+        msg.textContent='تم استلام طلب حجزك وحفظه بنجاح! وكمان فتحنا واتساب عشان تبعتي التفاصيل للدكتورة مباشرة على 01014684426 — هتأكد معاكي المعاد هناك، وهيوصلك كود جلستك بعد التأكيد والدفع.';
+      }
+    },function(){
+      msg.textContent='تم فتح واتساب لإرسال طلب حجزك للدكتورة على 01014684426 — لو واجهتك أي مشكلة كلمينا مباشرة على نفس الرقم.';
+    });
+  }else{
+    msg.textContent='تمام! بيتم فتح واتساب دلوقتي… لو مفتحش، كلمينا مباشرة على 01014684426.';
+  }
 });
 
 /* ---------- Session room (embedded Jitsi call opened by the client's private code) ---------- */
@@ -1420,11 +1589,23 @@ function cleanCode(raw){return raw.replace(/[^A-Za-z0-9]/g,'').toUpperCase();}
 document.getElementById('roomForm').addEventListener('submit',function(e){
   e.preventDefault();
   var msg=document.getElementById('roomMsg');
-  var code=cleanCode(document.getElementById('roomCode').value.trim());
+  var raw=document.getElementById('roomCode').value.trim();
+  var code=cleanCode(raw);
   if(code.length<3){msg.style.display='block';msg.textContent='اكتبي كود الجلسة كامل زي ما وصلك على واتساب بالظبط.';return;}
-  msg.style.display='none';
   var audio=document.querySelector('input[name="rmode"]:checked').value==='audio';
-  startSession(code,audio);
+  var btn=e.target.querySelector('button[type="submit"]');
+  msg.style.display='block';msg.textContent='جاري التحقق من الكود…';
+  if(btn){btn.disabled=true;btn.style.opacity='.65';}
+  verifySessionCode(raw).then(function(verdict){
+    if(btn){btn.disabled=false;btn.style.opacity='';}
+    if(verdict==='invalid'){
+      msg.style.display='block';
+      msg.textContent='الكود ده مش صحيح أو مش نشط. اتأكدي من الكود اللي وصلك على واتساب بعد تأكيد الحجز، ولو المشكلة مستمرة كلمي الدكتورة واتساب على 01014684426.';
+      return;
+    }
+    msg.style.display='none';
+    startSession(code,audio);
+  });
 });
 document.getElementById('leaveRoom').addEventListener('click',function(){
   document.getElementById('roomFrame').src='about:blank';
@@ -1449,16 +1630,27 @@ document.getElementById('codeForm').addEventListener('submit',function(e){
   var raw=document.getElementById('codeInput').value.trim();
   var code=cleanCode(raw);
   var msg=document.getElementById('codeMsg');
-  if(code.length<3){msg.style.display='block';return;}
-  msg.style.display='none';
+  if(code.length<3){msg.style.display='block';msg.textContent='اكتبي كود الجلسة كامل زي ما وصلك على واتساب بالظبط.';return;}
   var audio=document.querySelector('input[name="cmode"]:checked').value==='audio';
-  codeDlg.close();
-  document.getElementById('roomCode').value=raw;
-  var audioRadio=document.querySelector('input[name="rmode"][value="'+(audio?'audio':'video')+'"]');
-  if(audioRadio)audioRadio.checked=true;
-  showPage('online');
-  if(location.hash!=='#room'){try{history.pushState(null,'','#room');}catch(err){}}
-  setTimeout(function(){startSession(code,audio);},140);
+  var btn=e.target.querySelector('button[type="submit"]');
+  msg.style.display='block';msg.textContent='جاري التحقق من الكود…';
+  if(btn){btn.disabled=true;btn.style.opacity='.65';}
+  verifySessionCode(raw).then(function(verdict){
+    if(btn){btn.disabled=false;btn.style.opacity='';}
+    if(verdict==='invalid'){
+      msg.style.display='block';
+      msg.textContent='الكود ده مش صحيح أو مش نشط. اتأكدي من الكود اللي وصلك على واتساب، ولو المشكلة مستمرة كلمي الدكتورة واتساب على 01014684426.';
+      return;
+    }
+    msg.style.display='none';
+    codeDlg.close();
+    document.getElementById('roomCode').value=raw;
+    var audioRadio=document.querySelector('input[name="rmode"][value="'+(audio?'audio':'video')+'"]');
+    if(audioRadio)audioRadio.checked=true;
+    showPage('online');
+    if(location.hash!=='#room'){try{history.pushState(null,'','#room');}catch(err){}}
+    setTimeout(function(){startSession(code,audio);},140);
+  });
 });
 
 /* ---------- Reveal on scroll (with a safety sweep so nothing stays transparent) ---------- */
@@ -1482,6 +1674,181 @@ window.addEventListener('scroll',function(){
   requestAnimationFrame(function(){revealSweep();sweepTick=false;});
 },{passive:true});
 setInterval(revealSweep,1800);
+
+/* ---------- Admin (Supabase Auth + database tables) ---------- */
+var ADM_STATUSES=[['new','جديد'],['confirmed','مؤكد'],['completed','مكتمل'],['cancelled','ملغي']];
+var admBookings=[],admCodes=[],admRegs=[],admLoaded=false;
+function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function arNum(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function fmtWhen(x){
+  if(!x)return '';
+  try{return new Date(x).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}
+}
+function admFlash(text,isErr){
+  var m=document.getElementById('admMsg');
+  m.textContent=text;m.className='adm-msg'+(isErr?' err':'');m.style.display='block';
+  setTimeout(function(){m.style.display='none';},6000);
+}
+function statusLabel(v){
+  for(var i=0;i<ADM_STATUSES.length;i++)if(ADM_STATUSES[i][0]===v)return ADM_STATUSES[i][1];
+  return v||'جديد';
+}
+function renderBookings(){
+  var box=document.getElementById('admBookings');
+  document.getElementById('admBookingsCnt').textContent=arNum(admBookings.length);
+  if(!admBookings.length){box.innerHTML='<div class="adm-empty">لا توجد حجوزات بعد.</div>';return;}
+  box.innerHTML=admBookings.map(function(b){
+    var opts=ADM_STATUSES.map(function(s){
+      return '<option value="'+s[0]+'"'+(b.status===s[0]?' selected':'')+'>'+s[1]+'</option>';
+    }).join('');
+    if(b.status&&ADM_STATUSES.every(function(s){return s[0]!==b.status;})){
+      opts='<option value="'+escHtml(b.status)+'" selected>'+escHtml(b.status)+'</option>'+opts;
+    }
+    var meta=[];
+    if(b.phone)meta.push('الموبايل: <a href="https://wa.me/2'+escHtml(String(b.phone).replace(/\D/g,''))+'" target="_blank" rel="noopener" dir="ltr">'+escHtml(b.phone)+'</a>');
+    if(b.email)meta.push('الإيميل: '+escHtml(b.email));
+    if(b.service)meta.push('الخدمة: <b>'+escHtml(b.service)+'</b>');
+    if(b.mode)meta.push('الطريقة: '+escHtml(b.mode));
+    if(b.branch)meta.push('الفرع: '+escHtml(b.branch));
+    if(b.preferred_date)meta.push('اليوم المفضل: '+escHtml(b.preferred_date));
+    if(b.notes)meta.push('ملاحظات: '+escHtml(b.notes));
+    var codePart=b.session_code
+      ? '<span>كود الجلسة:</span> <span class="adm-code">'+escHtml(b.session_code)+'</span>'
+      : '<button class="btn btn-gold btn-sm" type="button" data-create-code="'+escHtml(b.id)+'">إنشاء كود جلسة</button>';
+    return '<div class="adm-item">'
+      +'<div class="top"><b>'+escHtml(b.name||'بدون اسم')+'</b><span class="when">'+escHtml(fmtWhen(b.created_at))+'</span></div>'
+      +'<div class="adm-meta">'+meta.join(' · ')+'</div>'
+      +'<div class="adm-actions"><label>الحالة:</label><select data-status-for="'+escHtml(b.id)+'">'+opts+'</select>'
+      +codePart+'</div></div>';
+  }).join('');
+}
+function renderCodes(){
+  var box=document.getElementById('admCodes');
+  document.getElementById('admCodesCnt').textContent=arNum(admCodes.length);
+  if(!admCodes.length){box.innerHTML='<div class="adm-empty">لا توجد أكواد جلسات بعد.</div>';return;}
+  box.innerHTML=admCodes.map(function(c){
+    var meta=[];
+    if(c.client_name)meta.push('العميلة: <b>'+escHtml(c.client_name)+'</b>');
+    meta.push('الحالة: '+escHtml(statusLabel(c.status)||c.status||''));
+    return '<div class="adm-item"><div class="top"><span class="adm-code">'+escHtml(c.code)+'</span><span class="when">'+escHtml(fmtWhen(c.created_at))+'</span></div>'
+      +'<div class="adm-meta">'+meta.join(' · ')+'</div></div>';
+  }).join('');
+}
+function renderRegs(){
+  var box=document.getElementById('admRegs');
+  document.getElementById('admRegsCnt').textContent=arNum(admRegs.length);
+  if(!admRegs.length){box.innerHTML='<div class="adm-empty">لا توجد تسجيلات بعد.</div>';return;}
+  box.innerHTML=admRegs.map(function(r){
+    var meta=[];
+    if(r.phone)meta.push('الموبايل: <span dir="ltr">'+escHtml(r.phone)+'</span>');
+    if(r.email)meta.push('الإيميل: '+escHtml(r.email));
+    if(r.kind)meta.push('النوع: <b>'+escHtml(r.kind)+'</b>');
+    if(r.notes)meta.push('ملاحظات: '+escHtml(r.notes));
+    return '<div class="adm-item"><div class="top"><b>'+escHtml(r.name||'بدون اسم')+'</b><span class="when">'+escHtml(fmtWhen(r.created_at))+'</span></div>'
+      +'<div class="adm-meta">'+meta.join(' · ')+'</div></div>';
+  }).join('');
+}
+function sortByCreated(rows){
+  return rows.slice().sort(function(a,b){
+    var ta=a&&a.created_at?new Date(a.created_at).getTime():0;
+    var tb=b&&b.created_at?new Date(b.created_at).getTime():0;
+    return tb-ta;
+  });
+}
+function adminLoadAll(){
+  if(!sb)return;
+  document.getElementById('admBookings').innerHTML='<div class="adm-loading">جاري تحميل الحجوزات…</div>';
+  document.getElementById('admCodes').innerHTML='<div class="adm-loading">جاري تحميل الأكواد…</div>';
+  document.getElementById('admRegs').innerHTML='<div class="adm-loading">جاري تحميل التسجيلات…</div>';
+  sb.from('bookings').select('*').then(function(res){
+    if(res.error){document.getElementById('admBookings').innerHTML='<div class="adm-empty">تعذر تحميل الحجوزات.</div>';return;}
+    admBookings=sortByCreated(res.data||[]);renderBookings();
+  });
+  sb.from('session_codes').select('*').then(function(res){
+    if(res.error){document.getElementById('admCodes').innerHTML='<div class="adm-empty">تعذر تحميل الأكواد.</div>';return;}
+    admCodes=sortByCreated(res.data||[]);renderCodes();
+  });
+  sb.from('registrations').select('*').then(function(res){
+    if(res.error){document.getElementById('admRegs').innerHTML='<div class="adm-empty">تعذر تحميل التسجيلات.</div>';return;}
+    admRegs=sortByCreated(res.data||[]);renderRegs();
+  });
+  admLoaded=true;
+}
+function adminShowPanel(user){
+  document.getElementById('adminLoginCard').style.display='none';
+  document.getElementById('adminPanel').style.display='block';
+  document.getElementById('admWho').textContent='مرحبًا، '+(user&&user.email?user.email:'');
+  adminLoadAll();
+}
+function adminShowLogin(){
+  document.getElementById('adminPanel').style.display='none';
+  document.getElementById('adminLoginCard').style.display='block';
+}
+function adminOnShow(){
+  if(!sb){adminShowLogin();return;}
+  sb.auth.getSession().then(function(res){
+    var session=res&&res.data?res.data.session:null;
+    if(session&&session.user)adminShowPanel(session.user);else adminShowLogin();
+  },function(){adminShowLogin();});
+}
+document.getElementById('adminLoginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var msg=document.getElementById('admLoginMsg');
+  msg.style.display='none';
+  if(!sb){msg.textContent='تعذر الاتصال بقاعدة البيانات الآن — حاولي مرة أخرى بعد لحظات.';msg.style.display='block';return;}
+  var email=document.getElementById('admEmail').value.trim();
+  var pass=document.getElementById('admPass').value;
+  var btn=document.getElementById('admLoginBtn');
+  btn.disabled=true;btn.style.opacity='.65';btn.textContent='جاري تسجيل الدخول…';
+  sb.auth.signInWithPassword({email:email,password:pass}).then(function(res){
+    btn.disabled=false;btn.style.opacity='';btn.textContent='تسجيل الدخول';
+    if(res.error||!res.data||!res.data.user){
+      msg.textContent='بيانات الدخول غير صحيحة — اتأكدي من البريد الإلكتروني وكلمة المرور وحاولي تاني.';
+      msg.style.display='block';return;
+    }
+    document.getElementById('admPass').value='';
+    adminShowPanel(res.data.user);
+  },function(){
+    btn.disabled=false;btn.style.opacity='';btn.textContent='تسجيل الدخول';
+    msg.textContent='حصلت مشكلة في الاتصال — حاولي مرة أخرى.';
+    msg.style.display='block';
+  });
+});
+document.getElementById('admLogout').addEventListener('click',function(){
+  if(sb)sb.auth.signOut();
+  admLoaded=false;adminShowLogin();
+});
+document.getElementById('admRefresh').addEventListener('click',function(){adminLoadAll();admFlash('تم تحديث البيانات.');});
+document.getElementById('adminPanel').addEventListener('change',function(e){
+  var sel=e.target.closest?e.target.closest('select[data-status-for]'):null;
+  if(!sel||!sb)return;
+  var id=sel.getAttribute('data-status-for');
+  var val=sel.value;
+  sb.from('bookings').update({status:val}).eq('id',id).then(function(res){
+    if(res.error){admFlash('تعذر تحديث حالة الحجز.',true);return;}
+    admBookings.forEach(function(b){if(String(b.id)===String(id))b.status=val;});
+    admFlash('تم تحديث حالة الحجز إلى «'+statusLabel(val)+'».');
+  });
+});
+document.getElementById('adminPanel').addEventListener('click',function(e){
+  var btn=e.target.closest?e.target.closest('[data-create-code]'):null;
+  if(!btn||!sb)return;
+  var id=btn.getAttribute('data-create-code');
+  var booking=null;
+  admBookings.forEach(function(b){if(String(b.id)===String(id))booking=b;});
+  if(!booking)return;
+  btn.disabled=true;btn.textContent='جاري إنشاء الكود…';
+  var code='WF-'+Math.floor(1000+Math.random()*9000);
+  var guard=0;
+  while(admCodes.some(function(c){return c.code===code;})&&guard<20){code='WF-'+Math.floor(1000+Math.random()*9000);guard++;}
+  sb.from('session_codes').insert({code:code,client_name:booking.name||null,booking_id:booking.id,status:'active'}).then(function(res){
+    if(res.error){btn.disabled=false;btn.textContent='إنشاء كود جلسة';admFlash('تعذر إنشاء كود الجلسة.',true);return;}
+    sb.from('bookings').update({session_code:code}).eq('id',booking.id).then(function(){
+      admFlash('تم إنشاء كود الجلسة '+code+' لحجز '+ (booking.name||'') +' — ابعتيه للعميلة على واتساب.');
+      adminLoadAll();
+    });
+  });
+});
 
 /* Initial route */
 routeFromHash();
