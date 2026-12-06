@@ -1667,19 +1667,22 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
     if(btn){btn.disabled=false;btn.style.opacity='';}
     setMsg('عذرًا، تعذر حفظ حجزك في قاعدة البيانات'+(detail?' — '+detail:'')+'، فلم يتم تسجيل الحجز ولم يُفتح واتساب. حاولي مرة أخرى، ولو استمرت المشكلة كلمينا مباشرة على 01014684426.',true);
   }
-  /* Save FIRST and only open WhatsApp once the row is confirmed in the
-     bookings table, so every booking lands in the admin panel AND goes to
+  /* Save FIRST and only open WhatsApp once the insert returns without an
+     error, so every booking lands in the admin panel AND goes to
      WhatsApp together. The blank tab is opened synchronously inside the
      submit gesture (mobile browsers block window.open after an await) and
-     is pointed at WhatsApp only after the save is verified; if the save
-     fails it is closed again and a real error is shown instead. */
+     is pointed at WhatsApp only after the save succeeds; if the save
+     fails it is closed again and the real error is shown instead. */
   setMsg('جاري حفظ حجزك في قاعدة البيانات… لحظة واحدة.',false);
   if(btn){btn.disabled=true;btn.style.opacity='.65';}
   var waWin=null;
   try{waWin=window.open('','_blank');}catch(openErr){waWin=null;}
   if(!sb){saveFailed('تعذر الاتصال بقاعدة البيانات الآن');return;}
-  /* .select('id') forces the insert to return the saved row, so success is
-     only claimed when a row really landed in the bookings table. */
+  /* Plain insert WITHOUT .select(): anonymous visitors have INSERT-only
+     access to the bookings table (there is no SELECT policy for them), so
+     a RETURNING clause (.select()) makes Postgres reject the whole row
+     with "new row violates row-level security policy". With no .select(),
+     a response carrying no error means the booking really was saved. */
   sb.from('bookings').insert({
     name:name,
     phone:phone,
@@ -1689,9 +1692,9 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
     preferred_date:date?date:null,
     notes:notes?notes:null,
     status:'new'
-  }).select('id').then(function(res){
-    if(res.error||!res.data||!res.data.length){
-      saveFailed(res.error&&res.error.message?res.error.message:'لم يرجع أي صف محفوظ');
+  }).then(function(res){
+    if(res.error){
+      saveFailed(res.error.message?res.error.message:'حدث خطأ أثناء حفظ الحجز');
       return;
     }
     if(btn){btn.disabled=false;btn.style.opacity='';}
