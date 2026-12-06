@@ -1261,8 +1261,9 @@ section[id]{scroll-margin-top:84px}
             <button class="fs-chip" id="fsRoomExit" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg><span>تصغير الشاشة</span></button>
           </div>
         </div>
-        <p id="audioNote" style="display:none;background:var(--teal-soft);color:var(--teal-deep);border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;margin:12px 0 0">اخترتِ «صوت فقط»: من شاشة الانضمام اللي هتظهر لك، اقفلي الكاميرا قبل ما تدوسي انضمام — وكده جلستك هتكون بالصوت بس.</p>
-        <p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">بمجرد ما تدخلي الكود هتخشي الجلسة على طول — من غير حساب ومن غير انتظار حد. ولو واجهتك أي مشكلة تقنية، كلمي الدكتورة واتساب على 01014684426.</p>
+        <p id="audioNote" style="display:none;background:var(--teal-soft);color:var(--teal-deep);border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;margin:12px 0 0">اخترتِ «صوت فقط»: جلستك هتبدأ والكاميرا مقفولة — بالصوت بس، من غير صورة.</p>
+        <p style="background:var(--teal-soft);color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:11px 14px;font-weight:700;font-size:14.5px;margin:12px 0 0">تنبيه: الدكتورة بتدخل الأول من زرار «دخول الجلسة» في لوحة الإدارة، وبعدها انتي بتدخلي بالكود — فلو دخلتِ ولقيتِ نفسك لوحدك، استنيها لحظات وهتظهر.</p>
+        <p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">بمجرد ما تدخلي الكود هتخشي الجلسة على طول — من غير حساب ومن غير تطبيق. ولو واجهتك أي مشكلة تقنية، كلمي الدكتورة واتساب على 01014684426.</p>
       </div>
     </div>
   </div>
@@ -1446,7 +1447,7 @@ section[id]{scroll-margin-top:84px}
 
       <div id="admSecCodes">
         <h3 class="adm-sec-title">أكواد الجلسات <span class="cnt" id="admCodesCnt">٠</span></h3>
-        <div style="background:var(--teal-soft);color:var(--teal-deep);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;line-height:1.8;margin-bottom:18px">العميلة بتدخل الكود وبتخش الجلسة على طول من غير حساب ومن غير انتظار — وانتِ بتدخلي نفس الغرفة من زرار «دخول الجلسة» اللي جنب الكود.</div>
+        <div style="background:var(--teal-soft);color:var(--teal-deep);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;line-height:1.8;margin-bottom:18px">ادخلي انتِ الأول من زرار «دخول الجلسة» اللي جنب الكود عشان تفتحي الغرفة، وبعدها العميلة تدخل بنفس الكود وتخش الجلسة على طول من غير حساب — انتي وهي في نفس الغرفة.</div>
         <form id="admCodeForm">
           <label for="admCodeName">اسم العميلة</label>
           <input id="admCodeName" type="text" required placeholder="اسم العميلة اللي هتستلم الكود"/>
@@ -1765,38 +1766,74 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
   });
 });
 
-/* ---------- Session room (embedded Digital Samba call opened by the client's private code) ---------- */
-/* The code gate (Supabase check) runs before this is ever called. The call
-   itself is the clinic's fixed public Digital Samba room, embedded with the
-   provider's official iframe: guests join with just their name — no account
-   and no waiting for a moderator. Digital Samba's embed link has no
-   camera-off switch, so audio-only sessions show a short note asking the
-   client to turn the camera off on the join screen before entering. */
-var SAMBA_ROOM_URL='https://dr-wafaa-clinic.digitalsamba.com/dr-wafaa-clinic';
+/* ---------- Session room (opened by the client's private code) ---------- */
+/* The code gate (Supabase check) runs before this is ever called, and the
+   code stays the only key — no link and no account anywhere.
+   The room is a Jitsi room named after the code (DrWafaaClinic-<code>),
+   embedded directly through the Jitsi External API with the prejoin page
+   and the app/deep-link prompts disabled, so the client lands straight
+   inside the call. In audio-only mode the camera starts off
+   (startWithVideoMuted). The doctor enters first from the admin panel's
+   «دخول الجلسة» button, which calls this same startSession() and so
+   lands in the exact same room; then the client joins with her code. */
+var roomJitsiApi=null;
+var roomSession=null;
 function disposeSession(){
-  resetRoomFs();
+  if(roomJitsiApi){try{roomJitsiApi.dispose();}catch(e){}roomJitsiApi=null;}
   var mount=document.getElementById('roomMount');
   if(mount)mount.innerHTML='';
+  roomSession=null;
+  resetRoomFs();
   var note=document.getElementById('audioNote');
   if(note)note.style.display='none';
 }
 function startSession(code,audio){
   disposeSession();
+  roomSession={code:code,audio:!!audio};
   var stage=document.getElementById('roomStage');
   stage.classList.add('open');
   setTimeout(function(){stage.scrollIntoView({behavior:'smooth',block:'center'});},90);
   var note=document.getElementById('audioNote');
   if(note)note.style.display=audio?'block':'none';
   var mount=document.getElementById('roomMount');
-  var f=document.createElement('iframe');
-  f.setAttribute('width','100%');
-  f.setAttribute('height','600');
-  f.src=SAMBA_ROOM_URL;
-  f.title='Video call';
-  f.setAttribute('frameborder','0');
-  f.setAttribute('allow','microphone; camera; autoplay; display-capture');
+  if(!mount)return;
   mount.innerHTML='';
-  mount.appendChild(f);
+  var roomName='DrWafaaClinic-'+code;
+  var isAudio=!!audio;
+  function iframeFallback(){
+    if(!roomSession)return;
+    var f=document.createElement('iframe');
+    f.src='https://meet.jit.si/'+roomName+'#config.prejoinPageEnabled=false&config.disableDeepLinking=true&interfaceConfig.MOBILE_APP_PROMO=false'+(isAudio?'&config.startWithVideoMuted=true':'');
+    f.title='Video call';
+    f.setAttribute('frameborder','0');
+    f.setAttribute('allow','microphone; camera; autoplay; display-capture; fullscreen');
+    f.setAttribute('allowfullscreen','');
+    mount.innerHTML='';
+    mount.appendChild(f);
+  }
+  function launch(){
+    if(!roomSession)return;
+    if(window.JitsiMeetExternalAPI){
+      try{
+        roomJitsiApi=new window.JitsiMeetExternalAPI('meet.jit.si',{
+          roomName:roomName,
+          parentNode:mount,
+          width:'100%',
+          height:'100%',
+          configOverwrite:{prejoinPageEnabled:false,disableDeepLinking:true,startWithVideoMuted:isAudio},
+          interfaceConfigOverwrite:{MOBILE_APP_PROMO:false,SHOW_JITSI_WATERMARK:false,SHOW_WATERMARK_FOR_GUESTS:false}
+        });
+        return;
+      }catch(e){roomJitsiApi=null;}
+    }
+    iframeFallback();
+  }
+  if(window.JitsiMeetExternalAPI){launch();return;}
+  var s=document.createElement('script');
+  s.src='https://meet.jit.si/external_api.js';
+  s.onload=launch;
+  s.onerror=iframeFallback;
+  document.head.appendChild(s);
 }
 function cleanCode(raw){return raw.replace(/[^A-Za-z0-9]/g,'').toUpperCase();}
 document.getElementById('roomForm').addEventListener('submit',function(e){
@@ -1825,7 +1862,6 @@ document.getElementById('leaveRoom').addEventListener('click',function(){
   document.getElementById('roomStage').classList.remove('open');
   document.getElementById('room').scrollIntoView({behavior:'smooth'});
 });
-
 /* ---------- Fullscreen toggle for the session room ---------- */
 /* Uses the standard/webkit Fullscreen API on the room screen where available.
    iPhone Safari does not support fullscreen for page elements, so there it
@@ -2368,9 +2404,11 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
     var rawCode=enterBtn.getAttribute('data-enter-session')||'';
     var cleaned=cleanCode(rawCode);
     if(cleaned.length<3){admFlash('كود الجلسة غير مكتمل — تعذر دخول الجلسة.',true);return;}
-    /* Join the exact same Digital Samba room the client enters with this
-       code, and let the code's own session type decide video vs
-       audio-only, exactly as stored for the code. */
+    /* Join the exact same Jitsi room the client enters with this code
+       (DrWafaaClinic-<code>), through the same startSession() — the
+       doctor enters first here, then the client joins with the code —
+       and let the code's own session type decide video vs audio-only,
+       exactly as stored for the code. */
     var modeVal=(enterBtn.getAttribute('data-enter-mode')||'').toLowerCase();
     admCodes.forEach(function(c){if(String(c.code)===String(rawCode)&&c.session_type)modeVal=String(c.session_type).toLowerCase();});
     var audioOnly=(modeVal==='audio'||modeVal==='voice'||modeVal==='صوت'||modeVal==='صوت فقط');
