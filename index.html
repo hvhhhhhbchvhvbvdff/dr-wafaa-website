@@ -547,6 +547,39 @@ section[id]{scroll-margin-top:84px}
 .adm-code{font-family:"Cairo",sans-serif;font-weight:800;font-size:16px;letter-spacing:.08em;background:var(--teal-soft);color:var(--teal-deep);border-radius:10px;padding:4px 14px;direction:ltr;display:inline-block}
 .adm-empty{background:var(--surface);border:1px dashed var(--line);border-radius:22px;padding:26px;text-align:center;color:var(--muted);font-weight:700}
 .adm-loading{text-align:center;color:var(--muted);font-weight:700;padding:20px}
+/* Compact admin lists: one-line accordion rows + search/filter toolbar */
+.adm-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.adm-tools input[type="search"]{flex:1 1 180px;width:auto;padding:10px 14px;font-size:14.5px;border-radius:12px;min-height:44px}
+.adm-tools select{flex:0 1 150px;width:auto;padding:10px 12px;font-size:14.5px;border-radius:12px;min-height:44px}
+.btn-xs{padding:7px 13px;font-size:13.5px;min-height:36px;gap:6px;box-shadow:none}
+.btn-xs svg{width:15px;height:15px}
+.btn-xs.btn-teal,.btn-xs.btn-wa,.btn-xs.btn-gold{box-shadow:none}
+.adm-row{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.adm-row-head{padding:11px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.adm-row-head:hover{background:var(--mist)}
+.adm-row-l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adm-row-l1 b{font-family:"Cairo",sans-serif;font-size:15.5px;line-height:1.4}
+.adm-row-l1 .when{color:var(--muted);font-size:12.5px;margin-inline-start:auto;white-space:nowrap}
+.adm-chev{flex:none;color:var(--muted);display:grid;place-items:center;transition:transform .25s}
+.adm-chev svg{width:17px;height:17px}
+.adm-row.open .adm-chev{transform:rotate(180deg)}
+.adm-row-l2{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.adm-row-l2 b{color:var(--ink)}
+.adm-row-l2 a{color:var(--teal-deep);font-weight:800;text-decoration:none}
+.adm-row-l2 .adm-code{font-size:13.5px;padding:1px 10px;border-radius:8px}
+.adm-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.adm-pill{font-size:12px;font-weight:800;border-radius:999px;padding:2px 11px;font-family:"Cairo",sans-serif;white-space:nowrap;line-height:1.7}
+.adm-pill.st-new{background:rgba(185,151,95,.18);color:var(--gold-deep)}
+.adm-pill.st-confirmed,.adm-pill.st-active{background:var(--teal-soft);color:var(--teal-deep)}
+.adm-pill.st-completed,.adm-pill.st-used{background:var(--mist);color:var(--muted)}
+.adm-pill.st-cancelled,.adm-pill.st-disabled{background:#fbeae7;color:#9c3226}
+.adm-pill.st-expired{background:rgba(185,151,95,.18);color:var(--gold-deep)}
+@media(prefers-color-scheme:dark){.adm-pill.st-cancelled,.adm-pill.st-disabled{background:#3a2320;color:#f0a294}.adm-pill.st-new,.adm-pill.st-expired{color:#dcbd85}}
+.adm-row-body{display:none;border-top:1px dashed var(--line);padding:12px 14px 14px}
+.adm-row.open .adm-row-body{display:block}
+.adm-row-body .adm-meta{font-size:14px}
+.adm-row-body .adm-actions{margin-top:12px;padding-top:12px}
+.adm-row-body .adm-actions select{min-width:128px;padding:8px 11px;font-size:14px;min-height:40px}
 .perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.perm-grid{grid-template-columns:1fr}}
 .perm{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface);cursor:pointer;font-weight:700;font-size:14.5px;margin:0;min-height:48px}
@@ -1398,6 +1431,16 @@ section[id]{scroll-margin-top:84px}
 
       <div id="admSecBookings">
         <h3 class="adm-sec-title">الحجوزات <span class="cnt" id="admBookingsCnt">٠</span></h3>
+        <div class="adm-tools">
+          <input type="search" id="admBookingSearch" placeholder="ابحثي بالاسم أو الموبايل أو الخدمة أو كود الجلسة…" autocomplete="off"/>
+          <select id="admBookingFilter" aria-label="فلترة الحجوزات حسب الحالة">
+            <option value="">كل الحالات</option>
+            <option value="new">جديد</option>
+            <option value="confirmed">مؤكد</option>
+            <option value="completed">مكتمل</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </div>
         <div id="admBookings"><div class="adm-loading">جاري تحميل الحجوزات…</div></div>
       </div>
 
@@ -1415,6 +1458,16 @@ section[id]{scroll-margin-top:84px}
           <button class="btn btn-gold" type="submit" id="admCodeBtn" style="width:100%;margin-top:18px">إنشاء كود جلسة جديد</button>
           <div class="adm-msg" id="admCodeMsg"></div>
         </form>
+        <div class="adm-tools">
+          <input type="search" id="admCodeSearch" placeholder="ابحثي برقم الكود أو اسم العميلة…" autocomplete="off"/>
+          <select id="admCodeFilter" aria-label="فلترة الأكواد حسب الحالة">
+            <option value="">كل الحالات</option>
+            <option value="active">فعّال</option>
+            <option value="used">مستخدم</option>
+            <option value="disabled">معطّل</option>
+            <option value="expired">منتهي</option>
+          </select>
+        </div>
         <div id="admCodes"><div class="adm-loading">جاري تحميل الأكواد…</div></div>
       </div>
 
@@ -1936,6 +1989,8 @@ function healOwnerProfile(user,existing){
 }
 var admBookings=[],admCodes=[],admRegs=[],admAdmins=[],admLoaded=false;
 var admProfile=null,admPendingDelete=null;
+var admBookQ='',admBookStatus='',admCodeQ='',admCodeStatus='';
+var admPendingDelBooking=null,admPendingDelCode=null;
 function hasPerm(p){
   if(!admProfile)return false;
   if(admProfile.is_owner)return true;
@@ -1971,42 +2026,81 @@ function statusLabel(v){
   for(var i=0;i<ADM_STATUSES.length;i++)if(ADM_STATUSES[i][0]===v)return ADM_STATUSES[i][1];
   return v||'جديد';
 }
+var ADM_CHEV='<span class="adm-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+function bookingPillClass(v){
+  for(var i=0;i<ADM_STATUSES.length;i++)if(ADM_STATUSES[i][0]===v)return 'st-'+v;
+  return 'st-new';
+}
+function bookingMatches(b){
+  if(admBookStatus){
+    var st=b.status||'new';
+    if(ADM_STATUSES.every(function(s){return s[0]!==st;}))st='new';
+    if(st!==admBookStatus)return false;
+  }
+  if(admBookQ){
+    var hay=[b.name,b.phone,b.service,b.session_code,b.email].join(' ').toLowerCase();
+    if(hay.indexOf(admBookQ)===-1)return false;
+  }
+  return true;
+}
 function renderBookings(){
   var box=document.getElementById('admBookings');
-  document.getElementById('admBookingsCnt').textContent=arNum(admBookings.length);
+  var list=admBookings.filter(bookingMatches);
+  var cnt=document.getElementById('admBookingsCnt');
+  cnt.textContent=(admBookQ||admBookStatus)?arNum(list.length)+' من '+arNum(admBookings.length):arNum(admBookings.length);
   if(!admBookings.length){box.innerHTML='<div class="adm-empty">لا توجد حجوزات بعد.</div>';return;}
-  box.innerHTML=admBookings.map(function(b){
+  if(!list.length){box.innerHTML='<div class="adm-empty">لا توجد حجوزات مطابقة للبحث أو الفلتر الحالي.</div>';return;}
+  box.innerHTML=list.map(function(b){
     var opts=ADM_STATUSES.map(function(s){
       return '<option value="'+s[0]+'"'+(b.status===s[0]?' selected':'')+'>'+s[1]+'</option>';
     }).join('');
     if(b.status&&ADM_STATUSES.every(function(s){return s[0]!==b.status;})){
       opts='<option value="'+escHtml(b.status)+'" selected>'+escHtml(b.status)+'</option>'+opts;
     }
+    var phoneDigits=b.phone?String(b.phone).replace(/\D/g,''):'';
+    var waHref=phoneDigits?'https://wa.me/2'+phoneDigits:'';
+    /* Collapsed summary line: service · phone · session code */
+    var sub=[];
+    if(b.service)sub.push('<b>'+escHtml(b.service)+'</b>');
+    if(b.phone)sub.push('<span dir="ltr">'+escHtml(b.phone)+'</span>');
+    if(b.session_code)sub.push('<span class="adm-code">'+escHtml(b.session_code)+'</span>');
+    /* Small quick actions, always visible on the row */
+    var quick='';
+    if(b.session_code){
+      quick+='<button class="btn btn-teal btn-xs" type="button" data-enter-session="'+escHtml(b.session_code)+'" data-enter-mode="">دخول الجلسة</button>'
+        +'<button class="btn btn-ghost btn-xs" type="button" data-copy-code="'+escHtml(b.session_code)+'">نسخ الكود</button>';
+    }
+    if(waHref)quick+='<a class="btn btn-wa btn-xs" href="'+escHtml(waHref)+'" target="_blank" rel="noopener">واتساب</a>';
+    /* Expanded details: everything else + the full action set */
     var meta=[];
-    if(b.phone)meta.push('الموبايل: <a href="https://wa.me/2'+escHtml(String(b.phone).replace(/\D/g,''))+'" target="_blank" rel="noopener" dir="ltr">'+escHtml(b.phone)+'</a>');
+    if(b.phone)meta.push('الموبايل: <a href="'+escHtml(waHref)+'" target="_blank" rel="noopener" dir="ltr">'+escHtml(b.phone)+'</a>');
     if(b.email)meta.push('الإيميل: '+escHtml(b.email));
     if(b.service)meta.push('الخدمة: <b>'+escHtml(b.service)+'</b>');
     if(b.mode)meta.push('الطريقة: '+escHtml(b.mode));
     if(b.branch)meta.push('الفرع: '+escHtml(b.branch));
     if(b.preferred_date)meta.push('اليوم المفضل: '+escHtml(b.preferred_date));
     if(b.notes)meta.push('ملاحظات: '+escHtml(b.notes));
-    var codeShown=b.session_code
-      ? '<span>كود الجلسة:</span> <span class="adm-code">'+escHtml(b.session_code)+'</span>'
-      : '';
     var actions;
     if(hasPerm('bookings_edit')){
       var codePart=b.session_code
-        ? codeShown
-        : '<button class="btn btn-gold btn-sm" type="button" data-create-code="'+escHtml(b.id)+'">إنشاء كود جلسة</button>';
+        ? '<span>كود الجلسة:</span> <span class="adm-code">'+escHtml(b.session_code)+'</span>'
+        : '<button class="btn btn-gold btn-xs" type="button" data-create-code="'+escHtml(b.id)+'">إنشاء كود جلسة</button>';
       actions='<div class="adm-actions"><label>الحالة:</label><select data-status-for="'+escHtml(b.id)+'">'+opts+'</select>'
-        +codePart+'</div>';
+        +codePart
+        +'<button class="btn btn-ghost btn-xs btn-danger" type="button" data-del-booking="'+escHtml(b.id)+'">حذف الحجز</button></div>';
     }else{
-      actions='<div class="adm-actions"><span>الحالة: <b>'+escHtml(statusLabel(b.status))+'</b></span>'+codeShown+'</div>';
+      actions='<div class="adm-actions"><span>الحالة: <b>'+escHtml(statusLabel(b.status))+'</b></span>'
+        +(b.session_code?'<span>كود الجلسة:</span> <span class="adm-code">'+escHtml(b.session_code)+'</span>':'')+'</div>';
     }
-    return '<div class="adm-item">'
-      +'<div class="top"><b>'+escHtml(b.name||'بدون اسم')+'</b><span class="when">'+escHtml(fmtWhen(b.created_at))+'</span></div>'
-      +'<div class="adm-meta">'+meta.join(' · ')+'</div>'
-      +actions+'</div>';
+    return '<div class="adm-row">'
+      +'<div class="adm-row-head"><div class="adm-row-l1"><b>'+escHtml(b.name||'بدون اسم')+'</b>'
+      +'<span class="adm-pill '+bookingPillClass(b.status)+'">'+escHtml(statusLabel(b.status))+'</span>'
+      +'<span class="when">'+escHtml(fmtWhen(b.created_at))+'</span>'+ADM_CHEV+'</div>'
+      +(sub.length?'<div class="adm-row-l2">'+sub.join('<span aria-hidden="true">·</span>')+'</div>':'')
+      +(quick?'<div class="adm-quick">'+quick+'</div>':'')
+      +'</div>'
+      +'<div class="adm-row-body"><div class="adm-meta">'+meta.join(' · ')+'</div>'+actions+'</div>'
+      +'</div>';
   }).join('');
 }
 function codeStatusLabel(v){
@@ -2033,23 +2127,61 @@ function codeWaHref(c){
   if(phone)return 'https://wa.me/2'+phone+'?text='+encodeURIComponent(text);
   return 'https://wa.me/?text='+encodeURIComponent(text);
 }
+function codeStatusKey(v){
+  var s=String(v||'active').toLowerCase();
+  if(s==='disabled'||s==='inactive')return 'disabled';
+  if(s==='used')return 'used';
+  if(s==='expired')return 'expired';
+  return 'active';
+}
+function codeMatches(c){
+  if(admCodeStatus&&codeStatusKey(c.status)!==admCodeStatus)return false;
+  if(admCodeQ){
+    var hay=[c.code,c.client_name].join(' ').toLowerCase();
+    if(hay.indexOf(admCodeQ)===-1)return false;
+  }
+  return true;
+}
+function codeButtons(c,cls){
+  return '<button class="btn btn-teal '+cls+'" type="button" data-enter-session="'+escHtml(c.code)+'" data-enter-mode="'+escHtml(c.session_type||'')+'">دخول الجلسة</button>'
+    +'<button class="btn btn-ghost '+cls+'" type="button" data-copy-code="'+escHtml(c.code)+'">نسخ الكود</button>'
+    +'<a class="btn btn-wa '+cls+'" href="'+escHtml(codeWaHref(c))+'" target="_blank" rel="noopener">واتساب</a>'
+    +(hasPerm('codes_manage')?'<button class="btn btn-ghost '+cls+' btn-danger" type="button" data-del-code="'+escHtml(c.id||c.code)+'">حذف</button>':'');
+}
 function renderCodes(){
   var box=document.getElementById('admCodes');
-  document.getElementById('admCodesCnt').textContent=arNum(admCodes.length);
+  var list=admCodes.filter(codeMatches);
+  var cnt=document.getElementById('admCodesCnt');
+  cnt.textContent=(admCodeQ||admCodeStatus)?arNum(list.length)+' من '+arNum(admCodes.length):arNum(admCodes.length);
   if(!admCodes.length){box.innerHTML='<div class="adm-empty">لا توجد أكواد جلسات بعد — أنشئ أول كود من الفورم اللي فوق.</div>';return;}
-  box.innerHTML=admCodes.map(function(c){
+  if(!list.length){box.innerHTML='<div class="adm-empty">لا توجد أكواد مطابقة للبحث أو الفلتر الحالي.</div>';return;}
+  box.innerHTML=list.map(function(c){
+    var typeTxt=codeTypeLabel(c.session_type);
+    var sub=[];
+    if(c.client_name)sub.push('العميلة: <b>'+escHtml(c.client_name)+'</b>');
+    if(typeTxt)sub.push(escHtml(typeTxt));
     var meta=[];
     if(c.client_name)meta.push('العميلة: <b>'+escHtml(c.client_name)+'</b>');
-    var typeTxt=codeTypeLabel(c.session_type);
     if(typeTxt)meta.push('نوع الجلسة: '+escHtml(typeTxt));
     meta.push('الحالة: '+escHtml(codeStatusLabel(c.status)));
-    var actions='<div class="adm-actions">'
-      +'<button class="btn btn-teal btn-sm" type="button" data-enter-session="'+escHtml(c.code)+'" data-enter-mode="'+escHtml(c.session_type||'')+'">دخول الجلسة</button>'
-      +'<button class="btn btn-ghost btn-sm" type="button" data-copy-code="'+escHtml(c.code)+'">نسخ الكود</button>'
-      +'<a class="btn btn-wa btn-sm" href="'+escHtml(codeWaHref(c))+'" target="_blank" rel="noopener">إرسال الكود واتساب</a>'
+    if(c.booking_id){
+      var linked=null;
+      admBookings.forEach(function(b){if(String(b.id)===String(c.booking_id))linked=b;});
+      if(linked){
+        meta.push('مرتبط بحجز: '+escHtml(linked.name||''));
+        if(linked.service)meta.push('الخدمة: <b>'+escHtml(linked.service)+'</b>');
+      }
+    }
+    return '<div class="adm-row">'
+      +'<div class="adm-row-head"><div class="adm-row-l1"><span class="adm-code">'+escHtml(c.code)+'</span>'
+      +'<span class="adm-pill st-'+codeStatusKey(c.status)+'">'+escHtml(codeStatusLabel(c.status))+'</span>'
+      +'<span class="when">'+escHtml(fmtWhen(c.created_at))+'</span>'+ADM_CHEV+'</div>'
+      +(sub.length?'<div class="adm-row-l2">'+sub.join('<span aria-hidden="true">·</span>')+'</div>':'')
+      +'<div class="adm-quick">'+codeButtons(c,'btn-xs')+'</div>'
+      +'</div>'
+      +'<div class="adm-row-body"><div class="adm-meta">'+meta.join(' · ')+'</div>'
+      +'<div class="adm-actions">'+codeButtons(c,'btn-xs')+'</div></div>'
       +'</div>';
-    return '<div class="adm-item"><div class="top"><span class="adm-code">'+escHtml(c.code)+'</span><span class="when">'+escHtml(fmtWhen(c.created_at))+'</span></div>'
-      +'<div class="adm-meta">'+meta.join(' · ')+'</div>'+actions+'</div>';
   }).join('');
 }
 function renderRegs(){
@@ -2205,7 +2337,7 @@ document.getElementById('adminLoginForm').addEventListener('submit',function(e){
 });
 document.getElementById('admLogout').addEventListener('click',function(){
   if(sb)sb.auth.signOut();
-  admLoaded=false;admProfile=null;admAdmins=[];admPendingDelete=null;
+  admLoaded=false;admProfile=null;admAdmins=[];admPendingDelete=null;admPendingDelBooking=null;admPendingDelCode=null;
   if(typeof admNeedsPassword!=='undefined')admNeedsPassword=false;
   if(typeof hideSetPasswordForm==='function')hideSetPasswordForm();
   adminShowLogin();
@@ -2222,6 +2354,11 @@ document.getElementById('adminPanel').addEventListener('change',function(e){
       adminLoadAll();return;
     }
     admBookings.forEach(function(b){if(String(b.id)===String(id))b.status=val;});
+    var rowEl=sel.closest?sel.closest('.adm-row'):null;
+    if(rowEl){
+      var pill=rowEl.querySelector('.adm-pill');
+      if(pill){pill.textContent=statusLabel(val);pill.className='adm-pill '+bookingPillClass(val);}
+    }
     admFlash('تم تحديث حالة الحجز إلى «'+statusLabel(val)+'» وحفظها في قاعدة البيانات.');
   });
 });
@@ -2303,6 +2440,52 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
     });
     return;
   }
+  var delBookBtn=e.target.closest?e.target.closest('[data-del-booking]'):null;
+  if(delBookBtn&&sb&&hasPerm('bookings_edit')){
+    var bid=delBookBtn.getAttribute('data-del-booking');
+    if(admPendingDelBooking!==bid){
+      admPendingDelBooking=bid;
+      delBookBtn.textContent='اضغطي مرة أخرى لتأكيد الحذف';
+      setTimeout(function(){if(admPendingDelBooking===bid){admPendingDelBooking=null;renderBookings();}},4000);
+      return;
+    }
+    admPendingDelBooking=null;delBookBtn.disabled=true;
+    sb.from('bookings').delete().eq('id',bid).select('id').then(function(res){
+      if(res.error||!res.data||!res.data.length){
+        admFlash('تعذر حذف الحجز — لم يتم حذف أي حجز فعليًا، جاري تحديث القائمة للتأكد.',true);
+        adminLoadAll();return;
+      }
+      admBookings=admBookings.filter(function(b){return String(b.id)!==String(bid);});
+      renderBookings();
+      admFlash('تم حذف الحجز نهائيًا من قاعدة البيانات.');
+    });
+    return;
+  }
+  var delCodeBtn=e.target.closest?e.target.closest('[data-del-code]'):null;
+  if(delCodeBtn&&sb&&hasPerm('codes_manage')){
+    var cid=delCodeBtn.getAttribute('data-del-code');
+    var codeRow=null;
+    admCodes.forEach(function(c){if(String(c.id||c.code)===String(cid))codeRow=c;});
+    if(admPendingDelCode!==cid){
+      admPendingDelCode=cid;
+      delCodeBtn.textContent='تأكيد الحذف؟';
+      setTimeout(function(){if(admPendingDelCode===cid){admPendingDelCode=null;renderCodes();}},4000);
+      return;
+    }
+    admPendingDelCode=null;delCodeBtn.disabled=true;
+    var delQ=sb.from('session_codes').delete();
+    delQ=(codeRow&&codeRow.id)?delQ.eq('id',codeRow.id):delQ.eq('code',cid);
+    delQ.select('id').then(function(res){
+      if(res.error||!res.data||!res.data.length){
+        admFlash('تعذر حذف الكود — لم يتم حذف أي كود فعليًا، جاري تحديث القائمة للتأكد.',true);
+        adminLoadAll();return;
+      }
+      admCodes=admCodes.filter(function(c){return String(c.id||c.code)!==String(cid);});
+      renderCodes();
+      admFlash('تم حذف كود الجلسة نهائيًا من قاعدة البيانات.');
+    });
+    return;
+  }
   var btn=e.target.closest?e.target.closest('[data-create-code]'):null;
   if(!btn||!sb||!hasPerm('bookings_edit'))return;
   var id=btn.getAttribute('data-create-code');
@@ -2347,6 +2530,29 @@ document.getElementById('adminPanel').addEventListener('click',function(e){
   },function(){
     codeFail('تعذر التأكد من تسجيل الدخول — لم يتم إنشاء أي كود، حاول مرة أخرى.');
   });
+});
+/* Accordion: tapping a compact row head (but not its buttons/links) opens
+   or closes the full details for that row. */
+['admBookings','admCodes'].forEach(function(boxId){
+  document.getElementById(boxId).addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('button,a,select,input,textarea,label'))return;
+    var head=e.target.closest?e.target.closest('.adm-row-head'):null;
+    if(!head)return;
+    head.parentElement.classList.toggle('open');
+  });
+});
+/* Live search + status filter for the bookings and codes lists. */
+document.getElementById('admBookingSearch').addEventListener('input',function(e){
+  admBookQ=e.target.value.trim().toLowerCase();renderBookings();
+});
+document.getElementById('admBookingFilter').addEventListener('change',function(e){
+  admBookStatus=e.target.value;renderBookings();
+});
+document.getElementById('admCodeSearch').addEventListener('input',function(e){
+  admCodeQ=e.target.value.trim().toLowerCase();renderCodes();
+});
+document.getElementById('admCodeFilter').addEventListener('change',function(e){
+  admCodeStatus=e.target.value;renderCodes();
 });
 
 /* Standalone session-code creation from the codes section form: always
