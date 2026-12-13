@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img-94c9018928.jpg" fetchpriority="high">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2230104035295959" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#faf6ef; --surface:#fffdf9; --mist:#f4ecdd; --sage:#eadfc9;
@@ -1749,9 +1750,47 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
   .wa-float svg{width:20px;height:20px}
   .back-top svg{width:19px;height:19px}
 }
+
+/* ===== Content management: announcement bar, ad slots, article reader, admin content ===== */
+.announce-bar{display:none;background:linear-gradient(140deg,#4a3722,#7a5c42);color:#fff;text-align:center;font-family:"Cairo",sans-serif;font-weight:800;font-size:15px;line-height:1.7;padding:10px 18px}
+/* AdSense units (home display, in-article, end multiplex): in-flow cream
+   cards matching the site, reserved space so the page does not jump,
+   never fixed/overlaying, and hidden entirely when unfilled. */
+.ad-wrap{margin-top:30px}
+.ad-box{border:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--mist));border-radius:22px;padding:12px 16px 16px;min-height:142px;text-align:center;box-shadow:var(--shadow-sm);max-width:100%;overflow:hidden;box-sizing:border-box}
+.ad-label{display:block;font-family:"Cairo",sans-serif;font-size:10.5px;font-weight:700;color:var(--muted);opacity:.75;margin-bottom:8px}
+.ad-box ins.adsbygoogle{display:block;width:100%;max-width:100%;min-height:100px;margin-inline:auto;overflow:hidden}
+.ad-box ins.adsbygoogle iframe{max-width:100%!important}
+#adArticle{display:none;margin:24px 0 6px}
+#adEndWrap{display:none}
+#adEnd{min-height:292px}
+#adEnd ins.adsbygoogle{min-height:250px}
+@media(max-width:760px){.ad-wrap{margin-top:24px}.ad-box{min-height:130px;padding:10px 10px 12px;border-radius:18px}.ad-box ins.adsbygoogle{min-height:90px}#adEnd{min-height:262px}#adEnd ins.adsbygoogle{min-height:220px}}
+#dImg{display:none;width:100%;max-height:320px;object-fit:cover;border-radius:20px;margin:0 0 20px}
+#admSecContent .adm-sub{margin-top:30px}
+#admArticleForm,#admSettingsForm{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px 22px;box-shadow:var(--shadow-sm);margin:0 0 18px}
+#admArticleForm h4,#admSettingsForm h4{font-size:18px;font-weight:800;font-family:"Cairo",sans-serif;margin:0 0 6px}
+#admArticleForm textarea{min-height:120px;line-height:1.9}
+#admArticleForm #artBody{min-height:280px}
+#admSettingsForm textarea{min-height:96px;line-height:1.9}
+.adm-hint{color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.8;margin:6px 2px 0}
+.adm-checks{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.adm-checks .perm{flex:1 1 160px}
+.adm-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.adm-form-actions .btn{flex:1 1 180px}
+.adm-art-item{display:flex;gap:16px;align-items:flex-start}
+.adm-thumb{width:86px;height:86px;flex:none;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--mist)}
+.adm-art-main{flex:1;min-width:0}
+.adm-art-main .top b{line-height:1.55}
+.adm-pill.st-published{background:var(--teal-soft);color:var(--teal-deep)}
+.adm-pill.st-draft{background:var(--mist);color:var(--muted)}
+.adm-pill.st-featured{background:rgba(185,151,95,.2);color:var(--gold-deep)}
+#artPreview{display:none;width:100%;max-height:240px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin-top:12px}
+@media(max-width:560px){.adm-thumb{width:64px;height:64px;border-radius:13px}.adm-art-item{gap:12px}}
 </style>
 </head>
 <body>
+<div class="announce-bar" id="announceBar" role="status"></div>
 
 <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
 <header>
@@ -1778,9 +1817,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
     <div class="hero-grid">
       <div class="rv in hero-text">
         <span class="pill hero-welcome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg> أهلًا بيكي في مساحة آمنة ليكي ولأسرتك</span>
-        <h1><span class="h1-tan">مساحة آمنة ليكي ولأسرتك</span><br/><em>من أي مكان</em></h1>
+        <h1 id="heroTitle"><span class="h1-tan">مساحة آمنة ليكي ولأسرتك</span><br/><em>من أي مكان</em></h1>
         <p class="hero-role">د. وفاء الصادق — استشاري الصحة النفسية وتعديل السلوك</p>
-        <p class="lead">د. وفاء الصادق — أخصائية نفسية واستشارية أسرية، مختصة في اضطرابات الشخصية وعلاج اضطرابات الهوية لدى الأطفال، وأخصائي معتمد في تحليل السلوك التطبيقي ABA. بتساعد الأطفال والمراهقين، والكبار، وأصحاب الحالات النفسية الجسدية، والأسر والأزواج — حضوريًا في الفروع أو أونلاين من بيتك.</p>
+        <p class="lead" id="heroSubtitle">د. وفاء الصادق — أخصائية نفسية واستشارية أسرية، مختصة في اضطرابات الشخصية وعلاج اضطرابات الهوية لدى الأطفال، وأخصائي معتمد في تحليل السلوك التطبيقي ABA. بتساعد الأطفال والمراهقين، والكبار، وأصحاب الحالات النفسية الجسدية، والأسر والأزواج — حضوريًا في الفروع أو أونلاين من بيتك.</p>
         <div class="hero-cta">
           <a class="btn btn-teal" href="#home-booking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15.5l2.2 2.2L15.5 13.5"/></svg> احجزي جلستك الآن</a>
           <a class="btn btn-ghost" href="#home-quiz">اختبار قصير: أنهي خدمة تناسبك؟</a>
@@ -1810,6 +1849,28 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
   <figure><img class="pos-pink" src="assets/img-f210276c86.jpg" alt="د. وفاء الصادق ببدلة وردية وحجاب عنابي" loading="lazy" decoding="async"/><figcaption>أطفال ومراهقون</figcaption></figure>
   <figure><img class="pos-cream" src="assets/img-6edbc4357c.jpg" alt="د. وفاء الصادق ببدلة كريمية وحجاب عنابي" loading="lazy" decoding="async"/><figcaption>أسرة وأزواج</figcaption></figure>
   <figure><img class="pos-black" src="assets/img-eeac899a07.jpg" alt="د. وفاء الصادق ببدلة سوداء وحجاب فاتح منقوش" loading="lazy" decoding="async"/><figcaption>أونلاين وحضوري</figcaption></figure>
+</div></div>
+
+<!-- AdSense: wafaa-home (display unit, home page between sections) -->
+<div class="wrap ad-wrap"><div class="ad-box" id="adHome" role="complementary" aria-label="إعلان">
+<span class="ad-label">إعلان</span>
+<!-- wafaa-home -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-2230104035295959"
+     data-ad-slot="5521684631"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+     /* If AdSense returns no ad (e.g. site still under review), hide the empty box instead of leaving a blank gap. */
+     (function(){var box=document.getElementById('adHome'),ins=box&&box.querySelector('ins.adsbygoogle'),n=0;
+       var t=setInterval(function(){n++;
+         if(ins&&ins.getAttribute('data-ad-status')==='unfilled'){box.parentNode.style.display='none';clearInterval(t);}
+         else if(ins&&ins.getAttribute('data-ad-status')==='filled'){clearInterval(t);}
+         else if(n>40){clearInterval(t);}
+       },500);})();
+</script>
 </div></div>
 
 <!-- TRUST STRIP -->
@@ -2164,7 +2225,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
     <article class="book rv" style="--d:.08s"><div class="cover cover-2"><span class="cv-k">رواية جديدة</span><span class="cv-t">الغرفة المزدحمة بي</span><span class="cv-a">د. وفاء الصادق</span></div>
       <div class="book-txt"><h3>الغرفة المزدحمة بي</h3><p>أحدث روايات الدكتورة، بتعاقد مع دار كلمات وحروف للنشر والتوزيع والترجمة — وتشارك بها في معرض القاهرة الدولي للكتاب 2027.</p><span class="btag">معرض القاهرة الدولي للكتاب 2027</span></div></article>
   </div>
-  <div class="art-grid">
+  <div class="art-grid" id="homeArtGrid">
     <article class="article-card art-split rv">
       <div class="art-top"><div class="art-panel"><span class="art-cat">تربية الأطفال</span><h3>العقاب التربوي: بناء، لا تكسير…</h3><span class="art-author">د. وفاء الصادق</span></div><div class="ph"><img src="assets/img-4e974814e4.jpg" alt="العقاب التربوي — بناء لا تكسير" loading="lazy" decoding="async"/><span class="art-feat"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg> مميز</span></div></div>
       <div class="body"><div class="meta">تربية الأطفال · بقلم د. وفاء الصادق</div><h3>العقاب التربوي: بناء، لا تكسير…</h3><p>علّم طفلك المسؤولية بهدوء ووضوح. هدفنا هو التعليم، ليس كسر النفس.</p><div class="read"><button data-article="a1">اقرأي المقال <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></div></article>
@@ -2394,7 +2455,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
       <h2>من شغل الدكتورة وفاء</h2>
       <p>موضوعات بتكتبها الدكتورة من واقع الجلسات والحالات — دوسي على أي مقال عشان تقريه كامل.</p>
     </div>
-    <div class="art-grid">
+    <div class="art-grid" id="pageArtGrid">
       <article class="article-card rv">
         <div class="ph"><img src="assets/img-4e974814e4.jpg" alt="العقاب التربوي — بناء لا تكسير" loading="lazy" decoding="async"/></div>
         <div class="body"><div class="meta">تربية الأطفال</div><h3>العقاب التربوي: بناء، لا تكسير…</h3><p>علّم طفلك المسؤولية بهدوء ووضوح. هدفنا هو التعليم، ليس كسر النفس.</p><div class="read"><button data-article="a1">اقرأي المقال كامل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></div>
@@ -2409,6 +2470,18 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
       </article>
     </div>
   </div>
+  <!-- AdSense: wafaa-end (multiplex/autorelaxed unit at the end of the
+       articles page). The push happens in loadEndAd() once the articles
+       page is shown and the unit is near the viewport, not on page load
+       while the page is hidden. -->
+  <div class="wrap ad-wrap" id="adEndWrap"><div class="ad-box" id="adEnd" role="complementary" aria-label="إعلان">
+  <span class="ad-label">إعلان</span>
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-format="autorelaxed"
+       data-ad-client="ca-pub-2230104035295959"
+       data-ad-slot="8501257100"></ins>
+  </div></div>
 </section>
 </div>
 
@@ -2652,7 +2725,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
     <div class="sec-head">
       <div class="eyebrow">الإدارة</div>
       <h2>لوحة إدارة الموقع</h2>
-      <p>الحجوزات والتسجيلات وأكواد الجلسات المحفوظة في قاعدة البيانات — للدكتورة وفريق العمل فقط.</p>
+      <p>الحجوزات والتسجيلات وأكواد الجلسات وإدارة محتوى الموقع — للدكتورة وفريق العمل فقط.</p>
     </div>
 
     <div class="adm-card" id="adminLoginCard">
@@ -2743,6 +2816,67 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
         <div id="admRegs"><div class="adm-loading">جاري تحميل التسجيلات…</div></div>
       </div>
 
+
+      <div id="admSecContent" style="display:none">
+        <h3 class="adm-sec-title">إدارة المحتوى <span class="cnt" id="admContentCnt">٠</span></h3>
+
+        <h4 class="adm-sub">المقالات</h4>
+        <div class="adm-tools">
+          <input type="search" id="admArtSearch" placeholder="ابحث بالعنوان أو التصنيف…" autocomplete="off"/>
+          <button class="btn btn-teal btn-sm" type="button" id="admNewArticle">مقالة جديدة</button>
+        </div>
+        <div id="admArticles"><div class="adm-loading">جاري تحميل المقالات…</div></div>
+
+        <form id="admArticleForm" style="display:none">
+          <h4 id="admArticleFormTitle">مقالة جديدة</h4>
+          <label for="artTitle">عنوان المقالة</label>
+          <input id="artTitle" type="text" required placeholder="عنوان المقالة"/>
+          <label for="artCategory">التصنيف</label>
+          <input id="artCategory" type="text" placeholder="مثال: تربية الأطفال"/>
+          <label for="artExcerpt">ملخص قصير (يظهر على كارت المقالة)</label>
+          <textarea id="artExcerpt" rows="2" placeholder="سطر أو سطرين يلخصوا المقالة — لو اتساب فاضي هيتاخد من أول النص"></textarea>
+          <label for="artBody">نص المقالة كامل</label>
+          <textarea id="artBody" rows="12" required placeholder="اكتب نص المقالة هنا…"></textarea>
+          <p class="adm-hint">افصل بين الفقرات بسطر فاضي. تقدر تكتب **كلمة** عشان تظهر عريضة.</p>
+          <label for="artImageFile">صورة المقالة — رفع من الجهاز</label>
+          <input id="artImageFile" type="file" accept="image/*"/>
+          <label for="artImageUrl">أو رابط صورة جاهز</label>
+          <input id="artImageUrl" type="url" placeholder="https://…" dir="ltr"/>
+          <img id="artPreview" alt="معاينة صورة المقالة"/>
+          <div class="adm-checks">
+            <label class="perm"><input type="checkbox" id="artPublished"/> منشورة (ظاهرة للزوار)</label>
+            <label class="perm"><input type="checkbox" id="artFeatured"/> مقالة مميزة</label>
+          </div>
+          <label for="artSort">الترتيب (الأصغر يظهر الأول)</label>
+          <input id="artSort" type="number" step="1" value="0" dir="ltr"/>
+          <div class="adm-form-actions">
+            <button class="btn btn-teal" type="submit" id="admArticleSave">حفظ المقالة</button>
+            <button class="btn btn-ghost" type="button" id="admArticleCancel">إلغاء</button>
+          </div>
+          <div class="adm-msg" id="admArticleMsg"></div>
+        </form>
+
+        <h4 class="adm-sub">إعدادات الموقع</h4>
+        <form id="admSettingsForm">
+          <label for="setAnnouncement">شريط إعلان أعلى الموقع</label>
+          <input id="setAnnouncement" type="text" placeholder="مثال: الحجز متاح أونلاين وحضوريًا — قنا والأقصر ونقادة"/>
+          <p class="adm-hint">بيظهر بس لو فيه نص — سيبه فاضي عشان يختفي.</p>
+          <label for="setHeroTitle">عنوان الواجهة الرئيسي</label>
+          <textarea id="setHeroTitle" rows="2" placeholder="مساحة آمنة ليكي ولأسرتك&#10;من أي مكان"></textarea>
+          <p class="adm-hint">سطرين: الأول بلون والسطر التاني بلون مختلف. سيبه فاضي عشان يفضل العنوان الحالي.</p>
+          <label for="setHeroSubtitle">نص الواجهة الفرعي</label>
+          <textarea id="setHeroSubtitle" rows="3" placeholder="النص اللي تحت العنوان الرئيسي في أول الموقع"></textarea>
+          <p class="adm-hint">سيبه فاضي عشان يفضل النص الحالي.</p>
+          <label for="setWhatsapp">رقم واتساب الحجز</label>
+          <input id="setWhatsapp" type="tel" inputmode="tel" placeholder="01014684426" dir="ltr"/>
+          <p class="adm-hint">رقم الحجز والتواصل على واتساب في الموقع كله. سيبه فاضي عشان يفضل الرقم الحالي.</p>
+          <div class="adm-form-actions">
+            <button class="btn btn-teal" type="submit" id="admSettingsSave">حفظ إعدادات الموقع</button>
+          </div>
+          <div class="adm-msg" id="admSettingsMsg"></div>
+        </form>
+      </div>
+
       <div id="admSecAdmins" style="display:none">
         <h3 class="adm-sec-title">إدارة الأدمن <span class="cnt" id="admAdminsCnt">٠</span></h3>
         <div id="admAdmins"><div class="adm-loading">جاري تحميل الأدمن…</div></div>
@@ -2761,6 +2895,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
             <label class="perm"><input type="checkbox" class="new-perm" value="bookings_edit"/> تعديل الحجوزات وإنشاء الأكواد</label>
             <label class="perm"><input type="checkbox" class="new-perm" value="codes_manage"/> إدارة أكواد الجلسات</label>
             <label class="perm"><input type="checkbox" class="new-perm" value="registrations_view"/> عرض التسجيلات</label>
+            <label class="perm"><input type="checkbox" class="new-perm" value="content_manage"/> إدارة المحتوى</label>
             <label class="perm"><input type="checkbox" class="new-perm" value="admins_manage"/> إدارة الأدمن</label>
           </div>
           <button class="btn btn-teal" type="submit" id="admAddBtn" style="width:100%;margin-top:20px">إضافة الأدمن</button>
@@ -2817,7 +2952,20 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
 
 <dialog id="articleDialog"><div class="dialog-body">
   <button class="btn btn-ghost btn-sm" id="closeDialog">✕ إغلاق</button>
+  <img id="dImg" alt="" decoding="async"/>
   <h3 id="dTitle"></h3><div class="meta" id="dMeta"></div><div id="dBody"></div>
+  <!-- AdSense: wafaa-article (in-article unit inside the article reader).
+       The push happens in loadArticleAd() when the reader dialog actually
+       opens, not on page load while it is hidden. -->
+  <div class="ad-box" id="adArticle" role="complementary" aria-label="إعلان">
+  <span class="ad-label">إعلان</span>
+  <ins class="adsbygoogle"
+       style="display:block; text-align:center;"
+       data-ad-layout="in-article"
+       data-ad-format="fluid"
+       data-ad-client="ca-pub-2230104035295959"
+       data-ad-slot="6813091710"></ins>
+  </div>
   <a class="btn btn-teal" href="#booking" id="dBook" style="margin-top:20px">احجزي جلسة لمناقشة الموضوع ده</a>
 </div></dialog>
 
@@ -2847,7 +2995,87 @@ a2:{title:"الدائرة الآمنة: العلاج النفسي الجماعي
 a3:{title:"الانزعاج الجنسي بين الهوية والجسد",meta:"اضطرابات الهوية لدى الأطفال · بقلم د. وفاء الصادق",body:"<p>من أكتر الموضوعات اللي الأهل بيخافوا يتكلموا عنها، ومن أكترها احتياجًا للتعامل العلمي الهادي بعيدًا عن الذعر أو الإنكار: لما الطفل يبدأ يعبّر عن انزعاج من جنسه أو رغبة مستمرة في التصرف والتقمّص الكامل للجنس الآخر.</p><p><strong>علامات تستدعي الانتباه</strong> (لو استمرت وتكررت مش مرة عابرة): إصرار الطفل المتكرر إنه «مش ولد / مش بنت»، رفض شديد ومستمر للملابس واللعب المرتبطة بجنسه، انزعاج واضح من جسده، وقلق أو انطواء مصاحب للموضوع.</p><p><strong>المهم تعرفيه:</strong> التعبير العابر في اللعب طبيعي عند أطفال كتير وبيعدي. اللي بيفرق هو الاستمرارية والشدة والانزعاج المصاحب. والتدخل المبكر الهادي — من غير صدمة للطفل ولا عقاب — بيحمي الطفل نفسيًا وبيساعد الأسرة تفهم وتتعامل صح.</p><p>التقييم المتخصص بيفرق بين ما هو مرحلة نمو طبيعية وما يحتاج خطة تدخل. لو ملاحظة حاجة مقلقاكي على ابنك أو بنتك، متتردديش تحجزي جلسة تقييم — السؤال المبكر دايمًا أسهل من العلاج المتأخر.</p>"}
 };
 var dlg=document.getElementById('articleDialog');
-document.querySelectorAll('[data-article]').forEach(function(b){b.addEventListener('click',function(){var a=ARTICLES[b.getAttribute('data-article')];document.getElementById('dTitle').textContent=a.title;document.getElementById('dMeta').textContent=a.meta;document.getElementById('dBody').innerHTML=a.body;dlg.showModal();});});
+var articleAdState='idle';
+function loadArticleAd(){
+  var box=document.getElementById('adArticle');if(!box)return;
+  if(articleAdState==='filled'||articleAdState==='pending')return;
+  var ins=box.querySelector('ins.adsbygoogle');if(!ins)return;
+  if(articleAdState==='unfilled'){
+    /* Previous attempt returned no ad: swap in a fresh ins so AdSense
+       will process this open as a new request. */
+    var fresh=document.createElement('ins');
+    fresh.className='adsbygoogle';
+    fresh.style.cssText='display:block; text-align:center;';
+    fresh.setAttribute('data-ad-layout','in-article');
+    fresh.setAttribute('data-ad-format','fluid');
+    fresh.setAttribute('data-ad-client','ca-pub-2230104035295959');
+    fresh.setAttribute('data-ad-slot','6813091710');
+    ins.parentNode.replaceChild(fresh,ins);ins=fresh;
+  }
+  box.style.display='block';
+  articleAdState='pending';
+  requestAnimationFrame(function(){
+    try{(adsbygoogle=window.adsbygoogle||[]).push({});}
+    catch(e){box.style.display='none';articleAdState='unfilled';return;}
+    var n=0;
+    var t=setInterval(function(){n++;
+      var st=ins.getAttribute('data-ad-status');
+      if(st==='unfilled'){box.style.display='none';articleAdState='unfilled';clearInterval(t);}
+      else if(st==='filled'){articleAdState='filled';clearInterval(t);}
+      else if(n>40){box.style.display='none';articleAdState='unfilled';clearInterval(t);}
+    },500);
+  });
+}
+var endAdState='idle';
+var endAdObserver=null;
+function requestEndAd(){
+  var wrap=document.getElementById('adEndWrap');if(!wrap)return;
+  var ins=wrap.querySelector('ins.adsbygoogle');if(!ins)return;
+  if(endAdState==='filled'||endAdState==='pending')return;
+  endAdState='pending';
+  requestAnimationFrame(function(){
+    try{(adsbygoogle=window.adsbygoogle||[]).push({});}
+    catch(e){wrap.style.display='none';endAdState='unfilled';return;}
+    var n=0;
+    var t=setInterval(function(){n++;
+      var st=ins.getAttribute('data-ad-status');
+      if(st==='unfilled'){wrap.style.display='none';endAdState='unfilled';clearInterval(t);}
+      else if(st==='filled'){endAdState='filled';clearInterval(t);}
+      else if(n>40){wrap.style.display='none';endAdState='unfilled';clearInterval(t);}
+    },500);
+  });
+}
+function loadEndAd(){
+  var wrap=document.getElementById('adEndWrap');if(!wrap)return;
+  if(endAdState==='filled'||endAdState==='pending')return;
+  var ins=wrap.querySelector('ins.adsbygoogle');if(!ins)return;
+  if(endAdState==='unfilled'){
+    /* Previous attempt returned no ad: swap in a fresh ins so AdSense
+       will process this visit as a new request. */
+    var fresh=document.createElement('ins');
+    fresh.className='adsbygoogle';
+    fresh.style.cssText='display:block';
+    fresh.setAttribute('data-ad-format','autorelaxed');
+    fresh.setAttribute('data-ad-client','ca-pub-2230104035295959');
+    fresh.setAttribute('data-ad-slot','8501257100');
+    ins.parentNode.replaceChild(fresh,ins);ins=fresh;
+    endAdState='idle';
+  }
+  wrap.style.display='block';
+  if(endAdObserver){endAdObserver.disconnect();endAdObserver=null;}
+  if('IntersectionObserver' in window){
+    endAdObserver=new IntersectionObserver(function(entries){
+      if(entries[0]&&entries[0].isIntersecting){
+        endAdObserver.disconnect();endAdObserver=null;
+        requestEndAd();
+      }
+    },{rootMargin:'240px 0px'});
+    endAdObserver.observe(wrap);
+  }else{
+    requestEndAd();
+  }
+}
+document.querySelectorAll('[data-article]').forEach(function(b){b.addEventListener('click',function(){var a=ARTICLES[b.getAttribute('data-article')];document.getElementById('dTitle').textContent=a.title;document.getElementById('dMeta').textContent=a.meta;document.getElementById('dBody').innerHTML=a.body;var dImgEl=document.getElementById('dImg');if(dImgEl)dImgEl.style.display='none';dlg.showModal();loadArticleAd();});});
 document.getElementById('closeDialog').addEventListener('click',function(){dlg.close();});
 document.getElementById('dBook').addEventListener('click',function(){dlg.close();});
 dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
@@ -2858,6 +3086,139 @@ var SB_URL='https://andqrtwnhxszjbyaubju.supabase.co';
 var SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZHFydHduaHhzempieWF1Ymp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTc5NTMsImV4cCI6MjExMjA3Mzk1M30.duRqZQRKN4ZySW9PtJwuw8KAEctOTsDG5M490-hsVbg';
 var sb=null;
 try{ if(window.supabase&&window.supabase.createClient){ sb=window.supabase.createClient(SB_URL,SB_ANON,{auth:{persistSession:false,autoRefreshToken:false}}); } }catch(sbErr){ sb=null; }
+
+/* ---------- Site content from the database (articles + settings) ----------
+   Public read: published articles and site_settings. If the tables are
+   empty or unreachable, the built-in articles and texts stay exactly as
+   they are — nothing on the public site depends on this succeeding. */
+var SITE_WA_NUMBER='201014684426';
+var DEFAULT_WA_NUMBER='201014684426';
+var publicArticles=[];
+var staticHomeArtHtml=null,staticPageArtHtml=null,defaultHeroHtml=null,defaultHeroSub=null;
+function articleExcerpt(a){
+  if(a.excerpt&&String(a.excerpt).trim())return String(a.excerpt).trim();
+  var t=String(a.body||'').replace(/\s+/g,' ').trim();
+  return t.length>150?t.slice(0,150)+'…':t;
+}
+function articleCardHtml(a,split){
+  var img=a.image_url||'assets/img-80c29959f8.webp';
+  var cat=a.category||'مقالات وتوعية';
+  var feat=a.featured?'<span class="art-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg> مميز</span>':'';
+  var btn='<div class="read"><button type="button" data-db-article="'+escHtml(a.id)+'">اقرأي المقال <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>';
+  var imgHtml='<img src="'+escHtml(img)+'" alt="'+escHtml(a.title||'')+'" loading="lazy" decoding="async"/>';
+  if(split){
+    return '<article class="article-card art-split rv in">'
+      +'<div class="art-top"><div class="art-panel"><span class="art-cat">'+escHtml(cat)+'</span><h3>'+escHtml(a.title||'')+'</h3><span class="art-author">د. وفاء الصادق</span></div>'
+      +'<div class="ph">'+imgHtml+feat+'</div></div>'
+      +'<div class="body"><div class="meta">'+escHtml(cat)+' · بقلم د. وفاء الصادق</div><h3>'+escHtml(a.title||'')+'</h3><p>'+escHtml(articleExcerpt(a))+'</p>'+btn+'</div></article>';
+  }
+  return '<article class="article-card rv in"><div class="ph">'+imgHtml+feat+'</div>'
+    +'<div class="body"><div class="meta">'+escHtml(cat)+'</div><h3>'+escHtml(a.title||'')+'</h3><p>'+escHtml(articleExcerpt(a))+'</p>'+btn+'</div></article>';
+}
+function openDbArticle(id){
+  var a=null;
+  publicArticles.forEach(function(x){if(String(x.id)===String(id))a=x;});
+  if(!a)return;
+  var img=document.getElementById('dImg');
+  if(img){
+    if(a.image_url){img.src=a.image_url;img.alt=a.title||'';img.style.display='block';}
+    else{img.removeAttribute('src');img.style.display='none';}
+  }
+  document.getElementById('dTitle').textContent=a.title||'';
+  document.getElementById('dMeta').textContent=(a.category||'مقالات وتوعية')+' · بقلم د. وفاء الصادق';
+  var paras=String(a.body||'').split(/\n\s*\n/).filter(function(p){return p.trim();});
+  document.getElementById('dBody').innerHTML=paras.map(function(p){
+    var h=escHtml(p.trim()).replace(/\n/g,'<br/>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    return '<p>'+h+'</p>';
+  }).join('');
+  if(typeof dlg!=='undefined'&&dlg&&dlg.showModal){dlg.showModal();if(typeof loadArticleAd==='function')loadArticleAd();}
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-db-article]'):null;
+  if(b)openDbArticle(b.getAttribute('data-db-article'));
+});
+function applySiteSettings(map){
+  if(!map)return;
+  var bar=document.getElementById('announceBar');
+  if(bar){
+    var ann=String(map.announcement||'').trim();
+    if(ann){bar.textContent=ann;bar.style.display='block';}
+    else bar.style.display='none';
+  }
+  var ht=String(map.hero_title||'').trim();
+  var h1El=document.getElementById('heroTitle');
+  if(h1El&&defaultHeroHtml===null)defaultHeroHtml=h1El.innerHTML;
+  if(!ht&&h1El&&defaultHeroHtml!==null)h1El.innerHTML=defaultHeroHtml;
+  if(ht){
+    var h1=document.getElementById('heroTitle');
+    if(h1){
+      var parts=ht.split(/\n|\|/).map(function(p){return p.trim();}).filter(function(p){return p;});
+      if(parts.length>1)h1.innerHTML='<span class="h1-tan">'+escHtml(parts[0])+'</span><br/><em>'+escHtml(parts.slice(1).join(' '))+'</em>';
+      else if(parts.length)h1.innerHTML='<span class="h1-tan">'+escHtml(parts[0])+'</span>';
+    }
+  }
+  var hs=String(map.hero_subtitle||'').trim();
+  var leadEl=document.getElementById('heroSubtitle');
+  if(leadEl&&defaultHeroSub===null)defaultHeroSub=leadEl.textContent;
+  if(!hs&&leadEl&&defaultHeroSub!==null)leadEl.textContent=defaultHeroSub;
+  if(hs){
+    var lead=document.getElementById('heroSubtitle');
+    if(lead)lead.textContent=hs;
+  }
+  var wa=String(map.whatsapp_number||'').replace(/\D/g,'');
+  if(!wa)wa=DEFAULT_WA_NUMBER;
+  if(wa){
+    if(wa.charAt(0)==='0')wa='20'+wa.slice(1);
+    if(wa.length>=11&&wa!==SITE_WA_NUMBER){
+      var old=SITE_WA_NUMBER;
+      SITE_WA_NUMBER=wa;
+      document.querySelectorAll('a[href*="wa.me/'+old+'"]').forEach(function(a){
+        a.setAttribute('href',a.getAttribute('href').replace('wa.me/'+old,'wa.me/'+wa));
+      });
+      document.querySelectorAll('a[href="tel:+'+old+'"]').forEach(function(a){
+        a.setAttribute('href','tel:+'+wa);
+      });
+    }
+  }
+}
+function loadSiteContent(){
+  if(!sb)return;
+  var homeGrid=document.getElementById('homeArtGrid');
+  var pageGrid=document.getElementById('pageArtGrid');
+  if(homeGrid&&staticHomeArtHtml===null)staticHomeArtHtml=homeGrid.innerHTML;
+  if(pageGrid&&staticPageArtHtml===null)staticPageArtHtml=pageGrid.innerHTML;
+  sb.from('site_settings').select('key,value').then(function(res){
+    if(res.error||!res.data)return;
+    var map={};
+    res.data.forEach(function(r){map[r.key]=r.value;});
+    applySiteSettings(map);
+  },function(){});
+  sb.from('articles').select('*').eq('published',true)
+    .order('featured',{ascending:false})
+    .order('sort_order',{ascending:true,nullsFirst:false})
+    .order('created_at',{ascending:false})
+    .then(function(res){
+      if(res.error||!res.data)return;
+      if(!res.data.length){
+        /* No published articles: keep (or restore) the built-in ones. */
+        if(publicArticles.length){
+          publicArticles=[];
+          var hg=document.getElementById('homeArtGrid');
+          var pg=document.getElementById('pageArtGrid');
+          if(hg&&staticHomeArtHtml!==null)hg.innerHTML=staticHomeArtHtml;
+          if(pg&&staticPageArtHtml!==null)pg.innerHTML=staticPageArtHtml;
+        }
+        return;
+      }
+      publicArticles=res.data;
+      var home=document.getElementById('homeArtGrid');
+      if(home)home.innerHTML=publicArticles.slice(0,3).map(function(a){return articleCardHtml(a,true);}).join('');
+      var page=document.getElementById('pageArtGrid');
+      if(page)page.innerHTML=publicArticles.map(function(a){return articleCardHtml(a,false);}).join('');
+    },function(){});
+}
+loadSiteContent();
+
 
 /* Verify a session code against the database (RPC verify_session_code).
    Resolves to 'valid', 'invalid', or 'unknown' (database unreachable / not
@@ -2943,6 +3304,7 @@ function showPage(name,anchor){
   curPage=name;
   document.querySelectorAll('#navLinks a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-nav')===name);});
   document.getElementById('navLinks').classList.remove('open');
+  if(name==='articles'&&typeof loadEndAd==='function')loadEndAd();
   if(anchor){
     var t=document.getElementById(anchor);
     if(t){setTimeout(function(){t.scrollIntoView({behavior:'smooth'});revealSweep();},70);return;}
@@ -2988,7 +3350,7 @@ bookFormEl.addEventListener('submit',function(e){
   if(date)lines.push("اليوم المفضل: "+date);
   if(email)lines.push("البريد الإلكتروني: "+email);
   if(notes)lines.push("ملاحظات: "+notes);
-  var url="https://wa.me/201014684426?text="+encodeURIComponent(lines.join("\n"));
+  var url="https://wa.me/"+SITE_WA_NUMBER+"?text="+encodeURIComponent(lines.join("\n"));
   var msg=bookFormEl.querySelector('.form-msg');
   var btn=e.target.querySelector('button[type="submit"]');
   function setMsg(text,isErr){
@@ -3301,6 +3663,7 @@ var PERMS=[
   ['bookings_edit','تعديل الحجوزات وإنشاء الأكواد'],
   ['codes_manage','إدارة أكواد الجلسات'],
   ['registrations_view','عرض التسجيلات'],
+  ['content_manage','إدارة المحتوى'],
   ['admins_manage','إدارة الأدمن']
 ];
 var OWNER_EMAIL='mom484182@gmail.com';
@@ -3350,11 +3713,13 @@ function applyAdmPermissions(){
   var showC=hasPerm('codes_manage');
   var showR=hasPerm('registrations_view');
   var showA=hasPerm('admins_manage');
+  var showContent=hasPerm('content_manage');
   document.getElementById('admSecBookings').style.display=showB?'':'none';
   document.getElementById('admSecCodes').style.display=showC?'':'none';
   document.getElementById('admSecRegs').style.display=showR?'':'none';
+  document.getElementById('admSecContent').style.display=showContent?'':'none';
   document.getElementById('admSecAdmins').style.display=showA?'':'none';
-  document.getElementById('admNoPerms').style.display=(!showB&&!showC&&!showR&&!showA)?'block':'none';
+  document.getElementById('admNoPerms').style.display=(!showB&&!showC&&!showR&&!showContent&&!showA)?'block':'none';
 }
 function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function arNum(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
@@ -3578,6 +3943,301 @@ function loadAdmins(){
     renderAdmins();
   });
 }
+
+/* ---------- Admin: content management (articles + site settings) ---------- */
+var admArticles=[],admArtQ='',admPendingDelArticle=null,admEditingArticleId=null,admSettingsDirty=false;
+function contentMsg(id,text,isErr){
+  var m=document.getElementById(id);
+  if(!m)return;
+  m.textContent=text;
+  m.className='adm-msg'+(isErr?' err':'');
+  m.style.display='block';
+}
+function renderAdmArticles(){
+  var box=document.getElementById('admArticles');
+  var list=admArticles.filter(function(a){
+    if(!admArtQ)return true;
+    var hay=[a.title,a.category].join(' ').toLowerCase();
+    return hay.indexOf(admArtQ)>-1;
+  });
+  document.getElementById('admContentCnt').textContent=admArtQ?arNum(list.length)+' من '+arNum(admArticles.length):arNum(admArticles.length);
+  if(!admArticles.length){
+    box.innerHTML='<div class="adm-empty">لا توجد مقالات في قاعدة البيانات بعد — المقالات الظاهرة على الموقع دلوقتي هي الثابتة. دوس «مقالة جديدة» عشان ترفع أول مقالة.</div>';
+    return;
+  }
+  if(!list.length){box.innerHTML='<div class="adm-empty">لا توجد مقالات مطابقة للبحث الحالي.</div>';return;}
+  box.innerHTML=list.map(function(a){
+    var img=a.image_url||'assets/img-80c29959f8.webp';
+    var meta=[];
+    if(a.category)meta.push('التصنيف: <b>'+escHtml(a.category)+'</b>');
+    meta.push('الترتيب: '+escHtml(a.sort_order==null?0:a.sort_order));
+    if(a.created_at)meta.push(escHtml(fmtWhen(a.created_at)));
+    return '<div class="adm-item adm-art-item">'
+      +'<img class="adm-thumb" src="'+escHtml(img)+'" alt=""/>'
+      +'<div class="adm-art-main"><div class="top"><b>'+escHtml(a.title||'بدون عنوان')+'</b>'
+      +'<span class="adm-pill '+(a.published?'st-published':'st-draft')+'">'+(a.published?'منشورة':'مسودة')+'</span>'
+      +(a.featured?'<span class="adm-pill st-featured">مميزة</span>':'')
+      +'</div><div class="adm-meta">'+meta.join(' · ')+'</div>'
+      +'<div class="adm-actions">'
+      +'<button class="btn btn-teal btn-xs" type="button" data-art-edit="'+escHtml(a.id)+'">تعديل</button>'
+      +'<button class="btn btn-ghost btn-xs" type="button" data-art-toggle="'+escHtml(a.id)+'">'+(a.published?'إخفاء عن الموقع':'إظهار على الموقع')+'</button>'
+      +'<button class="btn btn-ghost btn-xs btn-danger" type="button" data-art-del="'+escHtml(a.id)+'">حذف</button>'
+      +'</div></div></div>';
+  }).join('');
+}
+function loadContentAdmin(){
+  if(!sb||!hasPerm('content_manage'))return;
+  document.getElementById('admArticles').innerHTML='<div class="adm-loading">جاري تحميل المقالات…</div>';
+  sb.from('articles').select('*')
+    .order('sort_order',{ascending:true,nullsFirst:false})
+    .order('created_at',{ascending:false})
+    .then(function(res){
+      if(res.error){
+        document.getElementById('admArticles').innerHTML='<div class="adm-empty">تعذر تحميل المقالات من قاعدة البيانات'+(res.error.message?' — '+escHtml(res.error.message):'')+'</div>';
+        document.getElementById('admContentCnt').textContent='٠';
+        return;
+      }
+      admArticles=res.data||[];
+      renderAdmArticles();
+    },function(){
+      document.getElementById('admArticles').innerHTML='<div class="adm-empty">تعذر تحميل المقالات — مشكلة في الاتصال بقاعدة البيانات.</div>';
+    });
+  sb.from('site_settings').select('key,value').then(function(res){
+    if(res.error||!res.data||admSettingsDirty)return;
+    var map={};
+    res.data.forEach(function(r){map[r.key]=r.value;});
+    document.getElementById('setAnnouncement').value=map.announcement||'';
+    document.getElementById('setHeroTitle').value=map.hero_title||'';
+    document.getElementById('setHeroSubtitle').value=map.hero_subtitle||'';
+    document.getElementById('setWhatsapp').value=map.whatsapp_number||'';
+  },function(){});
+}
+function updateArtPreview(url){
+  var p=document.getElementById('artPreview');
+  if(!p)return;
+  if(url){p.src=url;p.style.display='block';}
+  else{p.removeAttribute('src');p.style.display='none';}
+}
+function openArticleForm(a){
+  admEditingArticleId=a?a.id:null;
+  document.getElementById('admArticleFormTitle').textContent=a?'تعديل المقالة':'مقالة جديدة';
+  document.getElementById('artTitle').value=a?(a.title||''):'';
+  document.getElementById('artCategory').value=a?(a.category||''):'';
+  document.getElementById('artExcerpt').value=a?(a.excerpt||''):'';
+  document.getElementById('artBody').value=a?(a.body||''):'';
+  document.getElementById('artImageUrl').value=a?(a.image_url||''):'';
+  document.getElementById('artImageFile').value='';
+  document.getElementById('artPublished').checked=a?!!a.published:true;
+  document.getElementById('artFeatured').checked=a?!!a.featured:false;
+  document.getElementById('artSort').value=a&&a.sort_order!=null?a.sort_order:0;
+  updateArtPreview(a?a.image_url:'');
+  var msg=document.getElementById('admArticleMsg');
+  msg.style.display='none';msg.textContent='';
+  var form=document.getElementById('admArticleForm');
+  form.style.display='block';
+  form.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeArticleForm(){
+  admEditingArticleId=null;
+  document.getElementById('admArticleForm').style.display='none';
+  document.getElementById('artImageFile').value='';
+}
+document.getElementById('admNewArticle').addEventListener('click',function(){openArticleForm(null);});
+document.getElementById('admArticleCancel').addEventListener('click',closeArticleForm);
+document.getElementById('admArtSearch').addEventListener('input',function(e){
+  admArtQ=e.target.value.trim().toLowerCase();renderAdmArticles();
+});
+document.getElementById('artImageUrl').addEventListener('input',function(e){
+  updateArtPreview(e.target.value.trim());
+});
+document.getElementById('artImageFile').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];
+  if(f)updateArtPreview(URL.createObjectURL(f));
+});
+document.getElementById('admArticles').addEventListener('click',function(e){
+  if(!sb||!hasPerm('content_manage'))return;
+  var ed=e.target.closest?e.target.closest('[data-art-edit]'):null;
+  if(ed){
+    var id1=ed.getAttribute('data-art-edit'),found=null;
+    admArticles.forEach(function(a){if(String(a.id)===String(id1))found=a;});
+    if(found)openArticleForm(found);
+    return;
+  }
+  var tg=e.target.closest?e.target.closest('[data-art-toggle]'):null;
+  if(tg){
+    var id2=tg.getAttribute('data-art-toggle'),row=null;
+    admArticles.forEach(function(a){if(String(a.id)===String(id2))row=a;});
+    if(!row)return;
+    var next=!row.published;
+    tg.disabled=true;
+    sb.from('articles').update({published:next}).eq('id',row.id).select('id,published').then(function(res){
+      tg.disabled=false;
+      if(res.error||!res.data||!res.data.length){
+        admFlash('تعذر '+(next?'نشر':'إخفاء')+' المقالة في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:' — لم يتم تحديث أي صف')+'.',true);
+        loadContentAdmin();return;
+      }
+      row.published=next;
+      renderAdmArticles();
+      admFlash(next?'تم نشر المقالة «'+(row.title||'')+'» — ظاهرة على الموقع دلوقتي.':'تم إخفاء المقالة «'+(row.title||'')+'» عن الزوار.');
+      loadSiteContent();
+    },function(){
+      tg.disabled=false;
+      admFlash('حصلت مشكلة في الاتصال — لم يتغير وضع المقالة.',true);
+    });
+    return;
+  }
+  var del=e.target.closest?e.target.closest('[data-art-del]'):null;
+  if(del){
+    var id3=del.getAttribute('data-art-del');
+    if(admPendingDelArticle!==id3){
+      admPendingDelArticle=id3;
+      del.textContent='اضغط مرة أخرى لتأكيد الحذف';
+      setTimeout(function(){if(admPendingDelArticle===id3){admPendingDelArticle=null;renderAdmArticles();}},4000);
+      return;
+    }
+    admPendingDelArticle=null;del.disabled=true;
+    sb.from('articles').delete().eq('id',id3).select('id').then(function(res){
+      if(res.error||!res.data||!res.data.length){
+        admFlash('تعذر حذف المقالة — لم يتم حذف أي مقالة فعليًا، جاري تحديث القائمة للتأكد.',true);
+        loadContentAdmin();return;
+      }
+      admArticles=admArticles.filter(function(a){return String(a.id)!==String(id3);});
+      if(String(admEditingArticleId)===String(id3))closeArticleForm();
+      renderAdmArticles();
+      admFlash('تم حذف المقالة نهائيًا من قاعدة البيانات.');
+      loadSiteContent();
+    },function(){
+      del.disabled=false;
+      admFlash('حصلت مشكلة في الاتصال — لم يتم حذف المقالة.',true);
+    });
+  }
+});
+document.getElementById('admArticleForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!sb||!hasPerm('content_manage')){contentMsg('admArticleMsg','لا تملك صلاحية إدارة المحتوى.',true);return;}
+  var title=document.getElementById('artTitle').value.trim();
+  var body=document.getElementById('artBody').value.trim();
+  if(!title||!body){contentMsg('admArticleMsg','اكتب عنوان المقالة ونصها الكامل الأول.',true);return;}
+  var btn=document.getElementById('admArticleSave');
+  btn.disabled=true;btn.textContent='جاري الحفظ…';
+  function fail(text){
+    btn.disabled=false;btn.textContent='حفظ المقالة';
+    contentMsg('admArticleMsg',text,true);
+  }
+  function doSave(imageUrl){
+    var payload={
+      title:title,
+      category:document.getElementById('artCategory').value.trim()||null,
+      excerpt:document.getElementById('artExcerpt').value.trim()||null,
+      body:body,
+      image_url:imageUrl||null,
+      featured:document.getElementById('artFeatured').checked,
+      published:document.getElementById('artPublished').checked,
+      sort_order:parseInt(document.getElementById('artSort').value,10)||0
+    };
+    var q=admEditingArticleId
+      ?sb.from('articles').update(payload).eq('id',admEditingArticleId)
+      :sb.from('articles').insert(payload);
+    q.select('*').then(function(res){
+      if(res.error||!res.data||!res.data.length){
+        fail('تعذر حفظ المقالة في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:' — لم يرجع أي صف محفوظ')+'. لم يتم حفظ أي تغيير.');
+        return;
+      }
+      var saved=res.data[0];
+      /* Verify by reading the saved row back before claiming success. */
+      sb.from('articles').select('*').eq('id',saved.id).maybeSingle().then(function(v){
+        btn.disabled=false;btn.textContent='حفظ المقالة';
+        if(v.error||!v.data){
+          contentMsg('admArticleMsg','اتحفظت المقالة لكن تعذر التأكد بقراءتها من قاعدة البيانات — حدّث البيانات للتأكد.',true);
+          loadContentAdmin();return;
+        }
+        admEditingArticleId=v.data.id;
+        document.getElementById('admArticleFormTitle').textContent='تعديل المقالة';
+        contentMsg('admArticleMsg','تم حفظ المقالة «'+v.data.title+'» والتأكد منها في قاعدة البيانات — '+(v.data.published?'وهي منشورة وظاهرة على الموقع دلوقتي.':'وهي مسودة مخفية عن الزوار لحد ما تنشرها.'));
+        admFlash('تم حفظ المقالة «'+v.data.title+'» بنجاح.');
+        loadContentAdmin();
+        loadSiteContent();
+      },function(){
+        btn.disabled=false;btn.textContent='حفظ المقالة';
+        contentMsg('admArticleMsg','اتحفظت المقالة لكن تعذر التأكد بقراءتها من قاعدة البيانات — حدّث البيانات للتأكد.',true);
+        loadContentAdmin();
+      });
+    },function(){
+      fail('حصلت مشكلة في الاتصال أثناء حفظ المقالة — لم يتم حفظ أي تغيير، حاول مرة أخرى.');
+    });
+  }
+  var fileInput=document.getElementById('artImageFile');
+  var file=fileInput.files&&fileInput.files[0];
+  if(file){
+    if(file.type.indexOf('image/')!==0){fail('الملف المختار مش صورة — اختر صورة للمقالة.');return;}
+    if(file.size>5*1024*1024){fail('الصورة أكبر من ٥ ميجا — اختر صورة أصغر.');return;}
+    contentMsg('admArticleMsg','جاري رفع الصورة…');
+    var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+    var path='articles/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
+    sb.storage.from('article-images').upload(path,file,{cacheControl:'3600',upsert:false}).then(function(up){
+      if(up.error){
+        fail('تعذر رفع الصورة'+(up.error.message?' — '+up.error.message:'')+'. لم يتم حفظ المقالة.');
+        return;
+      }
+      var pub=sb.storage.from('article-images').getPublicUrl(path);
+      var url=pub&&pub.data?pub.data.publicUrl:'';
+      if(!url){fail('اترفعت الصورة لكن تعذر الحصول على رابطها العام — لم يتم حفظ المقالة.');return;}
+      document.getElementById('artImageUrl').value=url;
+      fileInput.value='';
+      updateArtPreview(url);
+      doSave(url);
+    },function(){
+      fail('حصلت مشكلة في الاتصال أثناء رفع الصورة — لم يتم حفظ المقالة.');
+    });
+  }else{
+    doSave(document.getElementById('artImageUrl').value.trim());
+  }
+});
+document.getElementById('admSettingsForm').addEventListener('input',function(){admSettingsDirty=true;});
+document.getElementById('admSettingsForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!sb||!hasPerm('content_manage')){contentMsg('admSettingsMsg','لا تملك صلاحية إدارة المحتوى.',true);return;}
+  var values={
+    announcement:document.getElementById('setAnnouncement').value.trim(),
+    hero_title:document.getElementById('setHeroTitle').value.trim(),
+    hero_subtitle:document.getElementById('setHeroSubtitle').value.trim(),
+    whatsapp_number:document.getElementById('setWhatsapp').value.trim()
+  };
+  var btn=document.getElementById('admSettingsSave');
+  btn.disabled=true;btn.textContent='جاري الحفظ…';
+  function fail(text){
+    btn.disabled=false;btn.textContent='حفظ إعدادات الموقع';
+    contentMsg('admSettingsMsg',text,true);
+  }
+  var now=new Date().toISOString();
+  var rows=Object.keys(values).map(function(k){return {key:k,value:values[k],updated_at:now};});
+  sb.from('site_settings').upsert(rows,{onConflict:'key'}).select('key,value').then(function(res){
+    if(res.error||!res.data||res.data.length<rows.length){
+      fail('تعذر حفظ إعدادات الموقع في قاعدة البيانات'+(res.error&&res.error.message?' — '+res.error.message:' — لم يتم حفظ كل الإعدادات')+'.');
+      return;
+    }
+    /* Verify by reading the settings back before claiming success. */
+    sb.from('site_settings').select('key,value').in('key',Object.keys(values)).then(function(v){
+      btn.disabled=false;btn.textContent='حفظ إعدادات الموقع';
+      if(v.error||!v.data){
+        contentMsg('admSettingsMsg','اتحفظت الإعدادات لكن تعذر التأكد بقراءتها من قاعدة البيانات — حدّث البيانات للتأكد.',true);
+        return;
+      }
+      var map={};
+      v.data.forEach(function(r){map[r.key]=r.value;});
+      admSettingsDirty=false;
+      applySiteSettings(map);
+      contentMsg('admSettingsMsg','تم حفظ إعدادات الموقع والتأكد منها في قاعدة البيانات — مطبقة على الموقع دلوقتي.');
+      admFlash('تم حفظ إعدادات الموقع بنجاح.');
+    },function(){
+      btn.disabled=false;btn.textContent='حفظ إعدادات الموقع';
+      contentMsg('admSettingsMsg','اتحفظت الإعدادات لكن تعذر التأكد بقراءتها من قاعدة البيانات — حدّث البيانات للتأكد.',true);
+    });
+  },function(){
+    fail('حصلت مشكلة في الاتصال أثناء حفظ الإعدادات — لم يتم حفظ أي تغيير، حاول مرة أخرى.');
+  });
+});
+
 function adminLoadAll(){
   if(!sb)return;
   if(hasPerm('bookings_view')||hasPerm('bookings_edit')){
@@ -3601,6 +4261,7 @@ function adminLoadAll(){
       admRegs=sortByCreated(res.data||[]);renderRegs();
     });
   }
+  if(hasPerm('content_manage'))loadContentAdmin();
   if(hasPerm('admins_manage'))loadAdmins();
   admLoaded=true;
 }
@@ -3682,7 +4343,7 @@ document.getElementById('adminLoginForm').addEventListener('submit',function(e){
 });
 document.getElementById('admLogout').addEventListener('click',function(){
   if(sb)sb.auth.signOut();
-  admLoaded=false;admProfile=null;admAdmins=[];admPendingDelete=null;admPendingDelBooking=null;admPendingDelCode=null;
+  admLoaded=false;admProfile=null;admAdmins=[];admArticles=[];admEditingArticleId=null;admPendingDelete=null;admPendingDelBooking=null;admPendingDelCode=null;admPendingDelArticle=null;
   if(typeof admNeedsPassword!=='undefined')admNeedsPassword=false;
   if(typeof hideSetPasswordForm==='function')hideSetPasswordForm();
   adminShowLogin();
@@ -4483,7 +5144,7 @@ document.getElementById('admForgotForm').addEventListener('submit',function(e){
       if(name)lines.push('الاسم: '+name);
       if(service)lines.push('الخدمة: '+service);
       lines.push('سأرفق صورة الإيصال في هذه المحادثة الآن.');
-      var url='https://wa.me/201014684426?text='+encodeURIComponent(lines.join('\n'));
+      var url='https://wa.me/'+SITE_WA_NUMBER+'?text='+encodeURIComponent(lines.join('\n'));
       window.open(url,'_blank','noopener');
       showMsg(receiptMsg,'فتحنا واتساب برسالة جاهزة — ارفقي صورة الإيصال في المحادثة وابعتها.',false);
     });
