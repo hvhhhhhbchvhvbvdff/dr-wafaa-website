@@ -1615,11 +1615,28 @@ footer h3{font-size:18px}
 .quiz-visual{position:relative;border-radius:22px;overflow:hidden;margin-bottom:24px;border:1.5px solid var(--line)}
 .quiz-visual img{width:100%;aspect-ratio:16/6.2;object-fit:cover;object-position:center 38%}
 .quiz-visual span{position:absolute;bottom:12px;inset-inline-start:12px;background:var(--cta);color:var(--cta-ink);font-family:"Cairo",sans-serif;font-weight:800;font-size:13.5px;padding:6px 14px;border-radius:999px}
-.sit-card::before{content:"";width:58px;height:58px;flex:none;border-radius:18px;background-size:cover;background-position:center;border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
-.sit-panel[data-sit-panel="children"] .sit-card::before{background-image:url(assets/img-6209d3c6f2.webp)}
-.sit-panel[data-sit-panel="adults"] .sit-card::before{background-image:url(assets/img-06d52353aa.webp)}
-.sit-panel[data-sit-panel="bodymind"] .sit-card::before{background-image:url(assets/img-cafed38910.webp)}
-.sit-panel[data-sit-panel="family"] .sit-card::before{background-image:url(assets/img-968f51981a.webp)}
+/* Situation cards: compact row, one distinct illustration per topic */
+.sit-card{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;row-gap:5px;align-items:center;padding:15px 17px;min-height:0}
+.sit-card::before{content:"";grid-row:1/span 2;width:112px;height:92px;border-radius:18px;background-size:cover;background-position:center;border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+.sit-card>span:first-child{align-self:end}
+.sit-card .sit-go{margin-top:0;align-self:start}
+.sit-panel[data-sit-panel="children"] .sit-card:nth-child(1)::before{background-image:url(assets/img-ee713ba83e.webp);background-position:42% 50%}
+.sit-panel[data-sit-panel="children"] .sit-card:nth-child(2)::before{background-image:url(assets/img-a9d03e89c5.webp);background-position:62% 50%}
+.sit-panel[data-sit-panel="children"] .sit-card:nth-child(3)::before{background-image:url(assets/img-b591f2bcc9.webp);background-position:45% 50%}
+.sit-panel[data-sit-panel="children"] .sit-card:nth-child(4)::before{background-image:url(assets/img-5064ae2a52.webp);background-position:55% 50%}
+.sit-panel[data-sit-panel="adults"] .sit-card:nth-child(1)::before{background-image:url(assets/img-df01e45de6.webp);background-position:30% 50%}
+.sit-panel[data-sit-panel="adults"] .sit-card:nth-child(2)::before{background-image:url(assets/img-21df991db8.webp);background-position:60% 50%}
+.sit-panel[data-sit-panel="adults"] .sit-card:nth-child(3)::before{background-image:url(assets/img-ccc499e61e.webp);background-position:62% 50%}
+.sit-panel[data-sit-panel="adults"] .sit-card:nth-child(4)::before{background-image:url(assets/img-eb3c4d5bca.webp);background-position:68% 50%}
+.sit-panel[data-sit-panel="bodymind"] .sit-card:nth-child(1)::before{background-image:url(assets/img-8463c4b98b.webp);background-position:45% 50%}
+.sit-panel[data-sit-panel="bodymind"] .sit-card:nth-child(2)::before{background-image:url(assets/img-de7e94e832.webp);background-position:50% 50%}
+.sit-panel[data-sit-panel="bodymind"] .sit-card:nth-child(3)::before{background-image:url(assets/img-8bf7401023.webp);background-position:50% 50%}
+.sit-panel[data-sit-panel="bodymind"] .sit-card:nth-child(4)::before{background-image:url(assets/img-2a6bb03b3f.webp);background-position:62% 50%}
+.sit-panel[data-sit-panel="family"] .sit-card:nth-child(1)::before{background-image:url(assets/img-a7bfbf71c3.webp);background-position:50% 50%}
+.sit-panel[data-sit-panel="family"] .sit-card:nth-child(2)::before{background-image:url(assets/img-c1c92eec34.webp);background-position:55% 50%}
+.sit-panel[data-sit-panel="family"] .sit-card:nth-child(3)::before{background-image:url(assets/img-753556cb46.webp);background-position:50% 50%}
+.sit-panel[data-sit-panel="family"] .sit-card:nth-child(4)::before{background-image:url(assets/img-13813dd979.webp);background-position:32% 50%}
+@media(max-width:760px){.sit-card{grid-template-columns:96px minmax(0,1fr);column-gap:13px;padding:13px 14px;border-radius:20px}.sit-card::before{width:96px;height:84px;border-radius:16px}}
 .scen-card{overflow:hidden}
 .scen-media{margin:-28px -26px 0;width:calc(100% + 52px);flex:none;background:var(--sage)}
 .scen-media img{width:100%;aspect-ratio:16/8.2;object-fit:cover}
@@ -1858,10 +1875,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
 <section class="home-sec alt" id="home-scenarios"><div class="wrap">
   <div class="sec-head rv"><div class="eyebrow">مواقف من الحياة اليومية</div><h2>أنهي موقف شبهك أكتر؟</h2><p>اختاري الأقرب للي بتمري بيه، وهنجهز لك نوع الجلسة المناسب في نموذج الحجز.</p></div>
   <div class="scen-grid">
-    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-6209d3c6f2.webp" alt="رسمة لجلسة علاج باللعب مع طفل بالمكعبات" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.6h.01M15 9.6h.01"/></svg></span><h3>سلوكيات طفلك متكررة ومش عارفة تبدأي منين؟</h3><p>تقييم هادي وخطة تعديل سلوك ABA واضحة، مع إشراكك كأم في كل خطوة وخطوات عملية للبيت.</p><button type="button" class="btn btn-teal" data-book-service="تعديل سلوك طفل — ABA">احجزي جلسة طفلك</button></article>
-    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-06d52353aa.webp" alt="رسمة لجلسة نفسية هادئة بين أخصائية وعميلة" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg></span><h3>القلق أو المزاج مأثرين على يومك ونومك؟</h3><p>جلسة فردية بسرية تامة لفهم حالتك ووضع خطة علاجية مناسبة ومتابعة خطوة بخطوة.</p><button type="button" class="btn btn-teal" data-book-service="جلسة نفسية فردية — اكتئاب / توتر / قلق">احجزي جلستك الفردية</button></article>
-    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-968f51981a.webp" alt="رسمة لأسرة تمشي ممسكة الأيدي تحت شجرة كبيرة" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3.5 19.5c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.8M17.8 15.3c1.6.7 2.7 2 3.2 4.2"/></svg></span><h3>الخلافات في البيت بتتكرر ومش بتوصل لحل؟</h3><p>مساحة هادية للحوار وفهم أصل المشكلة، وأدوات عملية للتعامل والتربية داخل الأسرة.</p><button type="button" class="btn btn-teal" data-book-service="استشارة أسرية وتربوية">احجزي استشارة أسرية</button></article>
-    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-cafed38910.webp" alt="رسمة لامرأة تتنفس بهدوء تحت شجرة على هيئة عقل" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>عندك حالة مزمنة ومحتاجة دعم نفسي مصاحب؟</h3><p>تأهيل نفسي مصاحب لحالتك الجسدية أو العصبية، لأن الجانب النفسي جزء أساسي من رحلة العلاج.</p><button type="button" class="btn btn-teal" data-book-service="حالة سيكوسوماتية أخرى">احجزي جلسة الدعم</button></article>
+    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-d12ddcc79e.webp" alt="رسمة لجلسة علاج باللعب: طفل يركّب حلقات ملونة والأخصائية والأم تشجعانه" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.6h.01M15 9.6h.01"/></svg></span><h3>سلوكيات طفلك متكررة ومش عارفة تبدأي منين؟</h3><p>تقييم هادي وخطة تعديل سلوك ABA واضحة، مع إشراكك كأم في كل خطوة وخطوات عملية للبيت.</p><button type="button" class="btn btn-teal" data-book-service="تعديل سلوك طفل — ABA">احجزي جلسة طفلك</button></article>
+    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-359e524c28.webp" alt="رسمة لامرأة تتحدث مع الأخصائية في كرسيين متقابلين بجوار نافذة مقوسة" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10z"/></svg></span><h3>القلق أو المزاج مأثرين على يومك ونومك؟</h3><p>جلسة فردية بسرية تامة لفهم حالتك ووضع خطة علاجية مناسبة ومتابعة خطوة بخطوة.</p><button type="button" class="btn btn-teal" data-book-service="جلسة نفسية فردية — اكتئاب / توتر / قلق">احجزي جلستك الفردية</button></article>
+    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-c1c01ead51.webp" alt="رسمة لأب وأم وطفلهما يتحدثون مع مستشارة أسرية في غرفة معيشة دافئة" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3.5 19.5c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.8M17.8 15.3c1.6.7 2.7 2 3.2 4.2"/></svg></span><h3>الخلافات في البيت بتتكرر ومش بتوصل لحل؟</h3><p>مساحة هادية للحوار وفهم أصل المشكلة، وأدوات عملية للتعامل والتربية داخل الأسرة.</p><button type="button" class="btn btn-teal" data-book-service="استشارة أسرية وتربوية">احجزي استشارة أسرية</button></article>
+    <article class="scen-card rv"><div class="scen-media"><img src="assets/img-fa65da976b.webp" alt="رسمة لامرأة تتنفس بهدوء ويدها على قلبها في حديقة وقت الشروق" loading="lazy" decoding="async"/></div><span class="scen-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><h3>عندك حالة مزمنة ومحتاجة دعم نفسي مصاحب؟</h3><p>تأهيل نفسي مصاحب لحالتك الجسدية أو العصبية، لأن الجانب النفسي جزء أساسي من رحلة العلاج.</p><button type="button" class="btn btn-teal" data-book-service="حالة سيكوسوماتية أخرى">احجزي جلسة الدعم</button></article>
   </div>
   <p class="sit-privacy center"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> سرية تامة وخصوصية كاملة في كل الجلسات.</p>
 </div></section>
@@ -1917,7 +1934,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
 <!-- BRANCHES -->
 <section class="home-sec alt"><div class="wrap">
   <div class="sec-head rv"><div class="eyebrow">الفروع</div><h2>قريبة منك… أو من بيتك</h2><p>جلسات حضورية في ٣ فروع بالحجز المسبق، أو جلسة أونلاين من أي مكان جوه الموقع نفسه.</p></div>
-  <div class="mode-card rv"><div class="mode-visual"><figure><img src="assets/img-288eecb16b.webp" alt="رسمة لامرأة في جلسة أونلاين من بيتها على الموبايل" loading="lazy" decoding="async"/><figcaption>أونلاين من بيتك</figcaption></figure><figure><img src="assets/img-06d52353aa.webp" alt="رسمة لجلسة حضورية هادئة في العيادة" loading="lazy" decoding="async"/><figcaption>حضوري في الفرع</figcaption></figure></div>
+  <div class="mode-card rv"><div class="mode-visual"><figure><img src="assets/img-288eecb16b.webp" alt="رسمة لامرأة في جلسة أونلاين من بيتها على الموبايل" loading="lazy" decoding="async"/><figcaption>أونلاين من بيتك</figcaption></figure><figure><img src="assets/img-fe8c9c0c80.webp" alt="رسمة للأخصائية تستقبل عميلة عند باب العيادة" loading="lazy" decoding="async"/><figcaption>حضوري في الفرع</figcaption></figure></div>
     <span class="pill"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg> اختاري اللي يناسبك</span>
     <h3>جلسات أونلاين أو حضوريًا في الفرع</h3>
     <p>لو وقتك أو مكانك مش مناسبين للحضور، جلستك الأونلاين بتتم جوه الموقع نفسه بالفيديو أو الصوت. ولو تفضلي المقابلة المباشرة، فروعنا في قنا والأقصر ونقادة بالحجز المسبق.</p>
@@ -2114,7 +2131,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
   <div class="sec-head rv"><div class="eyebrow">أسئلة شائعة</div><h2>قبل ما تحجزي</h2><p>إجابات سريعة على أكتر الأسئلة اللي بتوصلنا، واتفاق الجلسة اللي بيحفظ راحتك وخصوصيتك.</p></div>
   <div class="faq-grid">
     <div>
-      <div class="faq-visual"><img src="assets/img-cafed38910.webp" alt="رسمة لامرأة تتنفس بهدوء تحت شجرة على هيئة عقل" loading="lazy" decoding="async"/></div>
+      <div class="faq-visual"><img src="assets/img-2442f3df55.webp" alt="رسمة لامرأة تعمل تمرين إطالة لطيف مستندة إلى كرسي في البيت" loading="lazy" decoding="async"/></div>
       <details class="rv"><summary>الجلسة الأونلاين بتتعمل فين؟ محتاجة أنزل تطبيق؟</summary><p>لا، مش محتاجة تنزلي أي حاجة. الجلسة بتتم جوه الموقع نفسه في «غرفة الجلسة»: بعد تأكيد حجزك ودفعك هيوصلك كود خاص على واتساب، وفي معادك دوسي «دخول الجلسة» واكتبي الكود — المكالمة هتبدأ على طول، فيديو أو صوت حسب اختيارك.</p></details>
       <details class="rv"><summary>ينفع أحضر الجلسة صوت بس من غير كاميرا؟</summary><p>أيوه طبعًا. عند دخول غرفة الجلسة اختاري «صوت فقط» وهتبدأ جلستك والكاميرا مقفولة. ده اختيارك الكامل في أي جلسة ومن غير ما تحتاجي تبرري.</p></details>
       <details class="rv"><summary>بدفع ازاي؟</summary><p>الدفع للجلسات الأونلاين بإنستا باي أو فودافون كاش قبل الجلسة، وللحضوري داخل الفرع. ولو احتجتِ أي تفاصيل قبل الحجز، كلمينا واتساب على 01014684426.</p></details>
@@ -2201,7 +2218,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
     </div>
     <div class="svc-grid">
       <article class="svc rv">
-        <div class="svc-media"><img src="assets/img-6209d3c6f2.webp" alt="رسمة لجلسة علاج باللعب: أخصائية تلعب مع طفل بالمكعبات وأمه تتابع بابتسامة" loading="lazy" decoding="async"/></div>
+        <div class="svc-media"><img src="assets/img-7316664d43.webp" alt="رسمة لأم تقرأ قصة مصورة لطفليها على كنبة في البيت" loading="lazy" decoding="async"/></div>
         <div class="svc-body">
         <div class="svc-top">
           <span class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.6h.01M15 9.6h.01" stroke-width="2.6"/></svg></span>
@@ -2243,7 +2260,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
       </article>
 
       <article class="svc rv svc-wide">
-        <div class="svc-media"><img src="assets/img-cafed38910.webp" alt="رسمة لامرأة تتنفس بهدوء تحت شجرة على هيئة عقل — توازن النفس والجسد" loading="lazy" decoding="async"/></div>
+        <div class="svc-media"><img src="assets/img-2442f3df55.webp" alt="رسمة لامرأة تعمل تمرين إطالة لطيف مستندة إلى كرسي — توازن النفس والجسد" loading="lazy" decoding="async"/></div>
         <div class="svc-body">
         <div class="svc-top">
           <span class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg></span>
@@ -2264,7 +2281,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
     </div>
 
     <div class="fam rv">
-      <div class="fam-img"><img src="assets/img-968f51981a.webp" alt="رسمة لأسرة تمشي ممسكة الأيدي تحت شجرة كبيرة وبجوارها المستشارة الأسرية" loading="lazy" decoding="async"/></div>
+      <div class="fam-img"><img src="assets/img-ea6f492aa4.webp" alt="رسمة لأسرة كبيرة تضحك معًا حول مائدة طعام في البيت" loading="lazy" decoding="async"/></div>
       <div class="fam-in">
       <span class="fam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2L12 4l8 7.2"/><path d="M6.2 9.6V20h11.6V9.6"/><path d="M12 17.6s-2.3-1.5-2.3-3.1c0-.8.6-1.4 1.3-1.4.4 0 .8.2 1 .6.2-.4.6-.6 1-.6.7 0 1.3.6 1.3 1.4 0 1.6-2.3 3.1-2.3 3.1z" fill="currentColor" stroke="none"/></svg></span>
       <div class="fam-txt">
