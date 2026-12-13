@@ -1787,6 +1787,24 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
 .adm-pill.st-featured{background:rgba(185,151,95,.2);color:var(--gold-deep)}
 #artPreview{display:none;width:100%;max-height:240px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin-top:12px}
 @media(max-width:560px){.adm-thumb{width:64px;height:64px;border-radius:13px}.adm-art-item{gap:12px}}
+
+/* Privacy policy page */
+.privacy-sec{background:linear-gradient(180deg,var(--mist) 0%,var(--bg) 340px)}
+.privacy-card{max-width:840px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:clamp(28px,5vw,52px);box-shadow:var(--shadow-sm)}
+.privacy-card .p-lock{width:58px;height:58px;border-radius:19px;background:var(--teal-soft);color:var(--teal-deep);display:grid;place-items:center;margin-bottom:18px}
+.privacy-card .p-lock svg{width:27px;height:27px}
+.privacy-card h1{font-size:clamp(30px,5vw,40px);font-weight:900}
+.privacy-updated{display:inline-block;margin:14px 0 4px;background:var(--mist);border:1px solid var(--line);color:var(--teal-deep);font-family:"Cairo",sans-serif;font-weight:800;font-size:14px;padding:5px 16px;border-radius:999px}
+.privacy-card p{color:var(--muted);font-size:17px;line-height:1.95;margin:14px 0 0}
+.privacy-card h2{font-size:22px;font-weight:900;margin:36px 0 4px;padding-top:26px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.privacy-card h2::before{content:"";width:26px;height:2px;background:var(--gold);border-radius:2px;flex:none}
+.privacy-card ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.privacy-card li{position:relative;padding-inline-start:22px;color:var(--muted);font-size:17px;line-height:1.95}
+.privacy-card li::before{content:"";position:absolute;inset-inline-start:2px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.privacy-card li b{color:var(--ink);font-family:"Cairo",sans-serif}
+.privacy-card a{color:var(--teal-deep);font-weight:700;text-underline-offset:3px;word-break:break-word}
+.privacy-back{margin-top:40px}
+@media(max-width:760px){.privacy-card{border-radius:24px}.privacy-card p,.privacy-card li{font-size:16px}.privacy-card h2{font-size:20px}}
 </style>
 </head>
 <body>
@@ -2907,6 +2925,54 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
   </div>
 </section>
 </div>
+
+<!-- ==================== PAGE: PRIVACY ==================== -->
+<div class="page" id="page-privacy">
+<section class="privacy-sec" id="privacy"><div class="wrap">
+  <article class="privacy-card">
+    <span class="p-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+    <h1>سياسة الخصوصية</h1>
+    <span class="privacy-updated">آخر تحديث: ديسمبر 2026</span>
+    <p>نحترم خصوصيتك، وكل ما يُقال داخل الجلسات سرّي تمامًا ولا يتم تسجيل الجلسات أبدًا. توضح هذه الصفحة البيانات التي نجمعها من خلال هذا الموقع، وكيف نستخدمها، وحقوقك فيها.</p>
+
+    <h2>البيانات التي نجمعها</h2>
+    <ul>
+      <li><b>بيانات الحجز:</b> عند ملء نموذج الحجز نجمع الاسم ورقم الهاتف ونوع الخدمة أو الجلسة المطلوبة واليوم المفضل وأي ملاحظات تكتبينها، وذلك فقط لتنظيم موعدك والتواصل معك لتأكيده.</li>
+      <li><b>التواصل عبر واتساب:</b> عند تأكيد الحجز تُرسل تفاصيله في رسالة واتساب إلى رقم العيادة، ويخضع هذا التواصل أيضًا لسياسة خصوصية واتساب.</li>
+      <li><b>بيانات الجلسة الأونلاين:</b> تُدار الجلسات الأونلاين داخل الموقع من خلال غرفة جلسة خاصة تُفتح بكود شخصي يصلك بعد تأكيد الحجز. لا نسجّل الجلسات صوتًا أو صورة، ولا نطّلع على محتواها أو نشاركه مع أي طرف.</li>
+      <li><b>بيانات الدفع:</b> الدفع يتم خارج الموقع (إنستا باي أو فودافون كاش أو داخل الفرع)، ولا يجمع الموقع أي بيانات بطاقات بنكية ولا يخزّنها.</li>
+    </ul>
+
+    <h2>كيف نستخدم بياناتك</h2>
+    <p>نستخدم بيانات الحجز والتواصل فقط لتأكيد موعدك وتنظيم جلستك والمتابعة معك بخصوصها. لا نبيع بياناتك ولا نشاركها مع أي طرف ثالث لأغراض تسويقية.</p>
+
+    <h2>ملفات تعريف الارتباط (الكوكيز) والإعلانات</h2>
+    <p>يعرض هذا الموقع إعلانات من خلال Google AdSense:</p>
+    <ul>
+      <li>تستخدم جهات خارجية، ومنها Google، ملفات تعريف الارتباط لعرض الإعلانات بناءً على زياراتك السابقة لهذا الموقع أو لمواقع أخرى.</li>
+      <li>يتيح استخدام Google لملفات تعريف الارتباط الإعلانية لها ولشركائها عرض إعلانات لك بناءً على زيارتك لهذا الموقع و/أو مواقع أخرى على الإنترنت.</li>
+      <li>يمكنك إيقاف الإعلانات المخصصة من خلال <a href="https://adssettings.google.com" target="_blank" rel="noopener">إعدادات إعلانات Google</a>، أو إيقاف استخدام جهات خارجية لملفات تعريف الارتباط للإعلانات المخصصة من خلال موقع <a href="https://www.aboutads.info" target="_blank" rel="noopener" dir="ltr">www.aboutads.info</a>.</li>
+      <li>قد تقوم جهات خارجية أخرى بوضع ملفات تعريف ارتباط في متصفحك أو قراءتها، أو استخدام تقنيات مشابهة، نتيجة عرض الإعلانات على هذا الموقع.</li>
+      <li>يمكنك أيضًا التحكم في ملفات تعريف الارتباط أو حذفها من إعدادات متصفحك في أي وقت.</li>
+    </ul>
+    <p>الإعلانات لا تظهر داخل نموذج الحجز ولا داخل غرفة الجلسة.</p>
+
+    <h2>بيانات الأطفال</h2>
+    <p>حجز جلسات الأطفال يتم بواسطة ولي الأمر، وبيانات الطفل التي تُقدَّم عند الحجز تُستخدم فقط لتقديم الخدمة المطلوبة وبسرية تامة.</p>
+
+    <h2>الاحتفاظ بالبيانات وحقوقك</h2>
+    <p>نحتفظ ببيانات الحجز طالما كانت لازمة لتقديم الخدمة والمتابعة، ويمكنك في أي وقت طلب معرفة بياناتك المسجلة لدينا أو تصحيحها أو حذفها بالتواصل معنا.</p>
+
+    <h2>التواصل معنا</h2>
+    <p>لأي سؤال عن هذه السياسة أو عن بياناتك: واتساب / هاتف <a href="https://wa.me/201014684426" target="_blank" rel="noopener" dir="ltr">01014684426</a> — البريد الإلكتروني <a href="mailto:dwafaaelsadek@gmail.com">dwafaaelsadek@gmail.com</a></p>
+
+    <h2>تحديثات هذه السياسة</h2>
+    <p>قد نحدّث هذه الصفحة من وقت لآخر، وسيظهر تاريخ آخر تحديث في أعلاها.</p>
+
+    <a class="btn btn-ghost privacy-back" href="#home">رجوع للرئيسية</a>
+  </article>
+</div></section>
+</div>
 </main>
 
 <footer id="contact">
@@ -2932,12 +2998,13 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:0;width:22px;margi
         <li><a href="#services">الخدمات</a></li>
         <li><a href="#about">عن الدكتورة وكتبها</a></li>
         <li><a href="#articles">المقالات</a></li>
+        <li><a href="#privacy">سياسة الخصوصية</a></li>
         <li><a href="https://www.facebook.com/share/1KugY2Kp6W/?mibextid=wwXIfr" target="_blank" rel="noopener">فيسبوك — DR. Wafaa El Sadek</a></li>
         <li><a href="https://www.instagram.com/wafaa_elsadek_" target="_blank" rel="noopener">إنستجرام — @wafaa_elsadek_</a></li>
         <li><a href="https://www.tiktok.com/@doc.wafaa.elsadek?_r=1&amp;_t=ZS-9Bq21VHPgqU" target="_blank" rel="noopener">تيك توك — @doc.wafaa.elsadek</a></li>
       </ul></div>
     </div>
-    <p class="foot-bottom">© د. وفاء الصادق — جميع الحقوق محفوظة. هذا الموقع للتعريف بالخدمات والحجز، ولا يغني محتواه عن جلسة تقييم مع مختص.<a class="foot-admin" href="#admin">دخول الإدارة</a></p>
+    <p class="foot-bottom">© د. وفاء الصادق — جميع الحقوق محفوظة. هذا الموقع للتعريف بالخدمات والحجز، ولا يغني محتواه عن جلسة تقييم مع مختص.<a class="foot-admin" href="#privacy">سياسة الخصوصية</a><a class="foot-admin" href="#admin">دخول الإدارة</a></p>
   </div>
 </footer>
 
@@ -3296,6 +3363,7 @@ var ROUTES={
   online:['online'],room:['online','room'],
   booking:['booking'],faq:['booking','faq'],
   'home-booking':['home','home-booking'],'home-online':['home','home-online'],'home-services':['home','home-services'],'home-quiz':['home','home-quiz'],'home-who':['home','home-who'],'home-contact':['home','home-contact'],contact:['home','contact'],
+  privacy:['privacy'],
   admin:['admin']
 };
 var curPage='home';
